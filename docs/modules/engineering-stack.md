@@ -5,3 +5,9 @@
 ## Overview
 
 Organizing approved frameworks, databases, and tooling via `STACK_CATEGORIES` and `ENGINEERING_STACK` (`StackTechnology`).
+
+## Responsibilities & Boundaries
+
+- **Primary Ownership:** Owns the behaviors and conventions described under *Engineering Stack Catalog (`EngineeringStackView.tsx`)* within `Kikiam--Agentic-Engineering-Dashboard`.
+- **Separation of Concerns:** Keeps its internal details decoupled from unrelated modules so changes remain traceable and safe to review.
+- **Alignment:** Follows the repository's documented architecture (Interactive React 19 + TypeScript control plane for autonomous AI agents, KIKIAM HARNESS governance, workflows, knowledge, lab benchmarks, and engineering memory).
