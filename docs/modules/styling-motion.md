@@ -5,3 +5,9 @@
 ## Overview
 
 Utility-first design tokens in `src/index.css`, responsive workspace layouts, subtle `motion` transitions, and dark/high-contrast operational readability.
+
+## Responsibilities & Boundaries
+
+- **Primary Ownership:** Owns the behaviors and conventions described under *Tailwind CSS v4 & Framer Motion System* within `Kikiam--Agentic-Engineering-Dashboard`.
+- **Separation of Concerns:** Keeps its internal details decoupled from unrelated modules so changes remain traceable and safe to review.
+- **Alignment:** Follows the repository's documented architecture (Interactive React 19 + TypeScript control plane for autonomous AI agents, KIKIAM HARNESS governance, workflows, knowledge, lab benchmarks, and engineering memory).
