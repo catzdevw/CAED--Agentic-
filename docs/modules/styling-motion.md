@@ -11,3 +11,9 @@ Utility-first design tokens in `src/index.css`, responsive workspace layouts, su
 - **Primary Ownership:** Owns the behaviors and conventions described under *Tailwind CSS v4 & Framer Motion System* within `Kikiam--Agentic-Engineering-Dashboard`.
 - **Separation of Concerns:** Keeps its internal details decoupled from unrelated modules so changes remain traceable and safe to review.
 - **Alignment:** Follows the repository's documented architecture (Interactive React 19 + TypeScript control plane for autonomous AI agents, KIKIAM HARNESS governance, workflows, knowledge, lab benchmarks, and engineering memory).
+
+## Operational Flow
+
+1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `styling-motion` responsibility.
+2. **Core Behavior:** Utility-first design tokens in `src/index.css`, responsive workspace layouts, subtle `motion` transitions, and dark/high-contrast operational readability.
+3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
