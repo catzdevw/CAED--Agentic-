@@ -17,3 +17,9 @@ How `src/App.tsx` composes the persistent sidebar rail, contextual header, globa
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `shell-navigation` responsibility.
 2. **Core Behavior:** How `src/App.tsx` composes the persistent sidebar rail, contextual header, global keyboard command palette, and toast feedback layer.
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `shell-navigation` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
