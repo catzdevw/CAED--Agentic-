@@ -17,3 +17,9 @@ Presenting `HARNESS_METADATA` and `HARNESS_DOCTRINE_PILLARS` so every engineer a
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `harness-overview-doctrine` responsibility.
 2. **Core Behavior:** Presenting `HARNESS_METADATA` and `HARNESS_DOCTRINE_PILLARS` so every engineer and agent operates from the same architectural contract.
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `harness-overview-doctrine` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
