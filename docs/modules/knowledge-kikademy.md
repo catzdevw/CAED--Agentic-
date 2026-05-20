@@ -17,3 +17,9 @@ Combining structured `LearningPath` -> `KikademyModule` -> `KikademyLesson` curr
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `knowledge-kikademy` responsibility.
 2. **Core Behavior:** Combining structured `LearningPath` -> `KikademyModule` -> `KikademyLesson` curricula with `ENGINEERING_RESOURCES`, notes, and research items.
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `knowledge-kikademy` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
