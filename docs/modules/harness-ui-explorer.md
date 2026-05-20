@@ -17,3 +17,9 @@ Inspecting `HARNESS_UI_DOCTRINE` rules and browsing canonical HARNESS files via 
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `harness-ui-explorer` responsibility.
 2. **Core Behavior:** Inspecting `HARNESS_UI_DOCTRINE` rules and browsing canonical HARNESS files via `HARNESS_FILES_EXPLORER`.
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `harness-ui-explorer` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
