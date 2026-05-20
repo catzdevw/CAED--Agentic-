@@ -17,3 +17,9 @@ Tracking project status (`Active`, `Planning`, `Paused`, `Completed`, `Archived`
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `projects-list-detail` responsibility.
 2. **Core Behavior:** Tracking project status (`Active`, `Planning`, `Paused`, `Completed`, `Archived`), hierarchical `Phase` -> `Slice` -> `TaskItem` breakdown, and gate sign-offs.
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `projects-list-detail` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
