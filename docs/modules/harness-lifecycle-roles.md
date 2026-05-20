@@ -17,3 +17,9 @@ Visualizing `HARNESS_LIFECYCLE_STAGES` and explicit `HARNESS_ROLES` accountabili
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `harness-lifecycle-roles` responsibility.
 2. **Core Behavior:** Visualizing `HARNESS_LIFECYCLE_STAGES` and explicit `HARNESS_ROLES` accountability boundaries.
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `harness-lifecycle-roles` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
