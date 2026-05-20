@@ -17,3 +17,9 @@ Tracking `VerificationGate` types (`Build`, `Tests`, `Runtime`, `Review`, `Secur
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `harness-verification-health` responsibility.
 2. **Core Behavior:** Tracking `VerificationGate` types (`Build`, `Tests`, `Runtime`, `Review`, `Security`) and diagnosing compliance across active projects.
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `harness-verification-health` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
