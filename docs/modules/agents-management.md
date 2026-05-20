@@ -17,3 +17,9 @@ Managing `AgentEntity` profiles (`AGENTS_LIBRARY`), model assignments, reusable 
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `agents-management` responsibility.
 2. **Core Behavior:** Managing `AgentEntity` profiles (`AGENTS_LIBRARY`), model assignments, reusable `PromptTemplate` catalogs (`PROMPT_LIBRARY`), and `RoleMapping` matrices (`ROLE_MAPPINGS`).
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `agents-management` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
