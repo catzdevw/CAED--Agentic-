@@ -17,3 +17,9 @@ Organizing approved frameworks, databases, and tooling via `STACK_CATEGORIES` an
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `engineering-stack` responsibility.
 2. **Core Behavior:** Organizing approved frameworks, databases, and tooling via `STACK_CATEGORIES` and `ENGINEERING_STACK` (`StackTechnology`).
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `engineering-stack` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
