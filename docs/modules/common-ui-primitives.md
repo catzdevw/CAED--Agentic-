@@ -17,3 +17,9 @@ Consistent visual semantics for `GateStatus`, `SliceStatus`, `ProjectStatus`, ze
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `common-ui-primitives` responsibility.
 2. **Core Behavior:** Consistent visual semantics for `GateStatus`, `SliceStatus`, `ProjectStatus`, zero-data states, and transient action feedback.
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `common-ui-primitives` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
