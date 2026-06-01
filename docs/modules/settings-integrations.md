@@ -17,3 +17,9 @@ Inspecting `IntegrationStatus` connections (`INTEGRATIONS_LIST`), `USER_ENGINEER
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `settings-integrations` responsibility.
 2. **Core Behavior:** Inspecting `IntegrationStatus` connections (`INTEGRATIONS_LIST`), `USER_ENGINEERING_DEFAULTS`, and optional `@google/genai` API key configuration.
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `settings-integrations` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
