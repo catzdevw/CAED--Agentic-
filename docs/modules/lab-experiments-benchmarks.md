@@ -17,3 +17,9 @@ Tracking `LabExperiment` hypotheses (`LAB_EXPERIMENTS`), evaluation runs, `Bench
 1. **Entry Context:** Triggered when a user, script, or upstream component invokes the `lab-experiments-benchmarks` responsibility.
 2. **Core Behavior:** Tracking `LabExperiment` hypotheses (`LAB_EXPERIMENTS`), evaluation runs, `BenchmarkRun` scorecards (`BENCHMARK_RUNS`), and improvement pipelines.
 3. **Observable Outcome:** Produces predictable state, output, or artifacts aligned with `Kikiam--Agentic-Engineering-Dashboard` conventions.
+
+## Verification Checklist
+
+- [ ] Changes within `lab-experiments-benchmarks` preserve existing interfaces and repository boundaries.
+- [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
+- [ ] Relevant local verification commands succeed before merging or promoting changes.
