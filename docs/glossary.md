@@ -17,3 +17,7 @@ Tracking project status (`Active`, `Planning`, `Paused`, `Completed`, `Archived`
 ## Harness Overview & Doctrine (`HarnessOverview`, `HarnessDoctrine`)
 
 Presenting `HARNESS_METADATA` and `HARNESS_DOCTRINE_PILLARS` so every engineer and agent operates from the same architectural contract.
+
+## Harness Lifecycle & Roles (`HarnessLifecycle`, `HarnessRoles`)
+
+Visualizing `HARNESS_LIFECYCLE_STAGES` and explicit `HARNESS_ROLES` accountability boundaries.
