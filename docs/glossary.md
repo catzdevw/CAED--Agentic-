@@ -5,3 +5,7 @@ Key domain and architecture terms referenced across `Kikiam--Agentic-Engineering
 ## Application Shell (`Sidebar`, `Header`, `CommandPalette`)
 
 How `src/App.tsx` composes the persistent sidebar rail, contextual header, global keyboard command palette, and toast feedback layer.
+
+## Command Center (`CommandCenterView.tsx`)
+
+Executive operational view aggregating active projects, current slice progress, gate health, agent activity, and rapid navigation shortcuts.
