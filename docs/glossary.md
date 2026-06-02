@@ -9,3 +9,7 @@ How `src/App.tsx` composes the persistent sidebar rail, contextual header, globa
 ## Command Center (`CommandCenterView.tsx`)
 
 Executive operational view aggregating active projects, current slice progress, gate health, agent activity, and rapid navigation shortcuts.
+
+## Projects Workspace (`ProjectsListView` & `ProjectDetailView`)
+
+Tracking project status (`Active`, `Planning`, `Paused`, `Completed`, `Archived`), hierarchical `Phase` -> `Slice` -> `TaskItem` breakdown, and gate sign-offs.
