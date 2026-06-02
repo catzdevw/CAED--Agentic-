@@ -21,3 +21,7 @@ Presenting `HARNESS_METADATA` and `HARNESS_DOCTRINE_PILLARS` so every engineer a
 ## Harness Lifecycle & Roles (`HarnessLifecycle`, `HarnessRoles`)
 
 Visualizing `HARNESS_LIFECYCLE_STAGES` and explicit `HARNESS_ROLES` accountability boundaries.
+
+## Harness Verification & Health (`HarnessVerification`, `HarnessHealth`)
+
+Tracking `VerificationGate` types (`Build`, `Tests`, `Runtime`, `Review`, `Security`) and diagnosing compliance across active projects.
