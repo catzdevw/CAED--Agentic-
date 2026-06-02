@@ -13,3 +13,7 @@ Executive operational view aggregating active projects, current slice progress, 
 ## Projects Workspace (`ProjectsListView` & `ProjectDetailView`)
 
 Tracking project status (`Active`, `Planning`, `Paused`, `Completed`, `Archived`), hierarchical `Phase` -> `Slice` -> `TaskItem` breakdown, and gate sign-offs.
+
+## Harness Overview & Doctrine (`HarnessOverview`, `HarnessDoctrine`)
+
+Presenting `HARNESS_METADATA` and `HARNESS_DOCTRINE_PILLARS` so every engineer and agent operates from the same architectural contract.
