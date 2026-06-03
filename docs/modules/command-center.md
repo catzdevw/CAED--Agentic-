@@ -23,3 +23,8 @@ Executive operational view aggregating active projects, current slice progress, 
 - [ ] Changes within `command-center` preserve existing interfaces and repository boundaries.
 - [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
 - [ ] Relevant local verification commands succeed before merging or promoting changes.
+
+## Data Contracts & State Shape
+
+- Inputs and outputs for **Command Center (`CommandCenterView.tsx`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
+- State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
