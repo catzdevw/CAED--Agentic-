@@ -23,3 +23,8 @@ Tracking project status (`Active`, `Planning`, `Paused`, `Completed`, `Archived`
 - [ ] Changes within `projects-list-detail` preserve existing interfaces and repository boundaries.
 - [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
 - [ ] Relevant local verification commands succeed before merging or promoting changes.
+
+## Data Contracts & State Shape
+
+- Inputs and outputs for **Projects Workspace (`ProjectsListView` & `ProjectDetailView`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
+- State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
