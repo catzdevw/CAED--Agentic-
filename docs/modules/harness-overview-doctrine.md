@@ -23,3 +23,8 @@ Presenting `HARNESS_METADATA` and `HARNESS_DOCTRINE_PILLARS` so every engineer a
 - [ ] Changes within `harness-overview-doctrine` preserve existing interfaces and repository boundaries.
 - [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
 - [ ] Relevant local verification commands succeed before merging or promoting changes.
+
+## Data Contracts & State Shape
+
+- Inputs and outputs for **Harness Overview & Doctrine (`HarnessOverview`, `HarnessDoctrine`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
+- State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
