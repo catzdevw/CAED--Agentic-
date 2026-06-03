@@ -23,3 +23,8 @@ Tracking `VerificationGate` types (`Build`, `Tests`, `Runtime`, `Review`, `Secur
 - [ ] Changes within `harness-verification-health` preserve existing interfaces and repository boundaries.
 - [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
 - [ ] Relevant local verification commands succeed before merging or promoting changes.
+
+## Data Contracts & State Shape
+
+- Inputs and outputs for **Harness Verification & Health (`HarnessVerification`, `HarnessHealth`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
+- State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
