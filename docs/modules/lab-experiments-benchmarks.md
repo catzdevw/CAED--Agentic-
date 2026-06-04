@@ -23,3 +23,8 @@ Tracking `LabExperiment` hypotheses (`LAB_EXPERIMENTS`), evaluation runs, `Bench
 - [ ] Changes within `lab-experiments-benchmarks` preserve existing interfaces and repository boundaries.
 - [ ] Documentation in `docs/` matches the actual files and behavior in `Kikiam--Agentic-Engineering-Dashboard`.
 - [ ] Relevant local verification commands succeed before merging or promoting changes.
+
+## Data Contracts & State Shape
+
+- Inputs and outputs for **Lab Sandbox & Benchmarks (`LabView.tsx`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
+- State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
