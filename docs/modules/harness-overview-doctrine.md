@@ -28,3 +28,8 @@ Presenting `HARNESS_METADATA` and `HARNESS_DOCTRINE_PILLARS` so every engineer a
 
 - Inputs and outputs for **Harness Overview & Doctrine (`HarnessOverview`, `HarnessDoctrine`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `harness-overview-doctrine` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
