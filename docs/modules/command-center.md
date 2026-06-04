@@ -28,3 +28,8 @@ Executive operational view aggregating active projects, current slice progress, 
 
 - Inputs and outputs for **Command Center (`CommandCenterView.tsx`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `command-center` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
