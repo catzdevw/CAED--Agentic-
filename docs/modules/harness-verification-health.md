@@ -28,3 +28,8 @@ Tracking `VerificationGate` types (`Build`, `Tests`, `Runtime`, `Review`, `Secur
 
 - Inputs and outputs for **Harness Verification & Health (`HarnessVerification`, `HarnessHealth`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `harness-verification-health` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
