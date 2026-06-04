@@ -28,3 +28,8 @@ Visualizing `HARNESS_LIFECYCLE_STAGES` and explicit `HARNESS_ROLES` accountabili
 
 - Inputs and outputs for **Harness Lifecycle & Roles (`HarnessLifecycle`, `HarnessRoles`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `harness-lifecycle-roles` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
