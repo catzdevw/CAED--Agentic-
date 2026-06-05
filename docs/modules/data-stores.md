@@ -28,3 +28,8 @@ Design of the 9 typed data modules and clean seam for replacing static mock expo
 
 - Inputs and outputs for **Data Layer Architecture (`src/data/*.ts`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `data-stores` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
