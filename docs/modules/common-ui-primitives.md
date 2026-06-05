@@ -28,3 +28,8 @@ Consistent visual semantics for `GateStatus`, `SliceStatus`, `ProjectStatus`, ze
 
 - Inputs and outputs for **Shared Common Components (`StatusBadge`, `EmptyState`, `Toast`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `common-ui-primitives` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
