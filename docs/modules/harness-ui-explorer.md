@@ -28,3 +28,8 @@ Inspecting `HARNESS_UI_DOCTRINE` rules and browsing canonical HARNESS files via 
 
 - Inputs and outputs for **UI Harness & File Explorer (`HarnessUIHarness`, `HarnessExplorer`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `harness-ui-explorer` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
