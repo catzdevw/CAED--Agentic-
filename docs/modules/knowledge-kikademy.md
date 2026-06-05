@@ -28,3 +28,8 @@ Combining structured `LearningPath` -> `KikademyModule` -> `KikademyLesson` curr
 
 - Inputs and outputs for **Knowledge Hub & Kikademy (`KnowledgeView.tsx`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `knowledge-kikademy` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
