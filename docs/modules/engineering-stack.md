@@ -28,3 +28,8 @@ Organizing approved frameworks, databases, and tooling via `STACK_CATEGORIES` an
 
 - Inputs and outputs for **Engineering Stack Catalog (`EngineeringStackView.tsx`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `engineering-stack` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
