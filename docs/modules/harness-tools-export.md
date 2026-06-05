@@ -28,3 +28,8 @@ Utility workflows and portable context export mechanisms for attaching HARNESS s
 
 - Inputs and outputs for **Harness Tools & Export (`HarnessTools`, `HarnessExport`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `harness-tools-export` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
