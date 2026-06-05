@@ -28,3 +28,8 @@ Complete type hierarchy uniting navigation unions, lifecycle enums, project/slic
 
 - Inputs and outputs for **TypeScript Domain Schema (`src/types/index.ts`)** follow the typed conventions of `Kikiam--Agentic-Engineering-Dashboard`.
 - State transitions stay explicit and predictable to prevent hidden side effects across sibling modules.
+
+## Edge Cases & Failure Handling
+
+- Validate missing, empty, or malformed inputs before executing core `types-schema` logic.
+- Surface actionable, human-readable feedback when preconditions are not met.
