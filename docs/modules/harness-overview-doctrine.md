@@ -33,3 +33,8 @@ Presenting `HARNESS_METADATA` and `HARNESS_DOCTRINE_PILLARS` so every engineer a
 
 - Validate missing, empty, or malformed inputs before executing core `harness-overview-doctrine` logic.
 - Surface actionable, human-readable feedback when preconditions are not met.
+
+## Integration Points & Dependencies
+
+- Connects cleanly with adjacent modules in `Kikiam--Agentic-Engineering-Dashboard` without leaking internal implementation details.
+- Any external service or library dependency should remain isolated behind a thin boundary.
