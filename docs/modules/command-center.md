@@ -33,3 +33,8 @@ Executive operational view aggregating active projects, current slice progress, 
 
 - Validate missing, empty, or malformed inputs before executing core `command-center` logic.
 - Surface actionable, human-readable feedback when preconditions are not met.
+
+## Integration Points & Dependencies
+
+- Connects cleanly with adjacent modules in `Kikiam--Agentic-Engineering-Dashboard` without leaking internal implementation details.
+- Any external service or library dependency should remain isolated behind a thin boundary.
