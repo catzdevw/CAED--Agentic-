@@ -33,3 +33,8 @@ Tracking `LabExperiment` hypotheses (`LAB_EXPERIMENTS`), evaluation runs, `Bench
 
 - Validate missing, empty, or malformed inputs before executing core `lab-experiments-benchmarks` logic.
 - Surface actionable, human-readable feedback when preconditions are not met.
+
+## Integration Points & Dependencies
+
+- Connects cleanly with adjacent modules in `Kikiam--Agentic-Engineering-Dashboard` without leaking internal implementation details.
+- Any external service or library dependency should remain isolated behind a thin boundary.
