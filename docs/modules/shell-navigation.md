@@ -38,3 +38,7 @@ How `src/App.tsx` composes the persistent sidebar rail, contextual header, globa
 
 - Connects cleanly with adjacent modules in `Kikiam--Agentic-Engineering-Dashboard` without leaking internal implementation details.
 - Any external service or library dependency should remain isolated behind a thin boundary.
+
+## Extension & Evolution Notes
+
+When extending **Application Shell (`Sidebar`, `Header`, `CommandPalette`)**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
