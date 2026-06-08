@@ -33,3 +33,8 @@ Design of the 9 typed data modules and clean seam for replacing static mock expo
 
 - Validate missing, empty, or malformed inputs before executing core `data-stores` logic.
 - Surface actionable, human-readable feedback when preconditions are not met.
+
+## Integration Points & Dependencies
+
+- Connects cleanly with adjacent modules in `Kikiam--Agentic-Engineering-Dashboard` without leaking internal implementation details.
+- Any external service or library dependency should remain isolated behind a thin boundary.
