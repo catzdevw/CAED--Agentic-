@@ -33,3 +33,8 @@ Organizing approved frameworks, databases, and tooling via `STACK_CATEGORIES` an
 
 - Validate missing, empty, or malformed inputs before executing core `engineering-stack` logic.
 - Surface actionable, human-readable feedback when preconditions are not met.
+
+## Integration Points & Dependencies
+
+- Connects cleanly with adjacent modules in `Kikiam--Agentic-Engineering-Dashboard` without leaking internal implementation details.
+- Any external service or library dependency should remain isolated behind a thin boundary.
