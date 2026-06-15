@@ -38,3 +38,7 @@ Utility-first design tokens in `src/index.css`, responsive workspace layouts, su
 
 - Connects cleanly with adjacent modules in `Kikiam--Agentic-Engineering-Dashboard` without leaking internal implementation details.
 - Any external service or library dependency should remain isolated behind a thin boundary.
+
+## Extension & Evolution Notes
+
+When extending **Tailwind CSS v4 & Framer Motion System**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
