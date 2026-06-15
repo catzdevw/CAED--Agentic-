@@ -42,3 +42,8 @@ Tracking project status (`Active`, `Planning`, `Paused`, `Completed`, `Archived`
 ## Extension & Evolution Notes
 
 When extending **Projects Workspace (`ProjectsListView` & `ProjectDetailView`)**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
+
+## Design Rationale & Trade-Offs
+
+- Favors clarity, traceability, and incremental evolution over premature abstraction.
+- Keeps `projects-list-detail` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
