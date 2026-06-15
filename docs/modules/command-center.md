@@ -42,3 +42,8 @@ Executive operational view aggregating active projects, current slice progress, 
 ## Extension & Evolution Notes
 
 When extending **Command Center (`CommandCenterView.tsx`)**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
+
+## Design Rationale & Trade-Offs
+
+- Favors clarity, traceability, and incremental evolution over premature abstraction.
+- Keeps `command-center` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
