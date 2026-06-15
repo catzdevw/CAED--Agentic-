@@ -42,3 +42,8 @@ Presenting `HARNESS_METADATA` and `HARNESS_DOCTRINE_PILLARS` so every engineer a
 ## Extension & Evolution Notes
 
 When extending **Harness Overview & Doctrine (`HarnessOverview`, `HarnessDoctrine`)**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
+
+## Design Rationale & Trade-Offs
+
+- Favors clarity, traceability, and incremental evolution over premature abstraction.
+- Keeps `harness-overview-doctrine` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
