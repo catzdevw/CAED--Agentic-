@@ -38,3 +38,7 @@ Tracking `LabExperiment` hypotheses (`LAB_EXPERIMENTS`), evaluation runs, `Bench
 
 - Connects cleanly with adjacent modules in `Kikiam--Agentic-Engineering-Dashboard` without leaking internal implementation details.
 - Any external service or library dependency should remain isolated behind a thin boundary.
+
+## Extension & Evolution Notes
+
+When extending **Lab Sandbox & Benchmarks (`LabView.tsx`)**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
