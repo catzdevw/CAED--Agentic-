@@ -42,3 +42,8 @@ How `src/App.tsx` composes the persistent sidebar rail, contextual header, globa
 ## Extension & Evolution Notes
 
 When extending **Application Shell (`Sidebar`, `Header`, `CommandPalette`)**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
+
+## Design Rationale & Trade-Offs
+
+- Favors clarity, traceability, and incremental evolution over premature abstraction.
+- Keeps `shell-navigation` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
