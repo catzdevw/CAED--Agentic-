@@ -42,3 +42,8 @@ Inspecting `HARNESS_UI_DOCTRINE` rules and browsing canonical HARNESS files via 
 ## Extension & Evolution Notes
 
 When extending **UI Harness & File Explorer (`HarnessUIHarness`, `HarnessExplorer`)**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
+
+## Design Rationale & Trade-Offs
+
+- Favors clarity, traceability, and incremental evolution over premature abstraction.
+- Keeps `harness-ui-explorer` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
