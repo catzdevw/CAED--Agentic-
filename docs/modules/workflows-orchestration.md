@@ -42,3 +42,8 @@ Modeling repeatable `WorkflowItem` pipelines composed of ordered `WorkflowStep` 
 ## Extension & Evolution Notes
 
 When extending **Workflows Orchestration (`WorkflowsView.tsx`)**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
+
+## Design Rationale & Trade-Offs
+
+- Favors clarity, traceability, and incremental evolution over premature abstraction.
+- Keeps `workflows-orchestration` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
