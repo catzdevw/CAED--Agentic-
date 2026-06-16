@@ -42,3 +42,8 @@ Utility-first design tokens in `src/index.css`, responsive workspace layouts, su
 ## Extension & Evolution Notes
 
 When extending **Tailwind CSS v4 & Framer Motion System**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
+
+## Design Rationale & Trade-Offs
+
+- Favors clarity, traceability, and incremental evolution over premature abstraction.
+- Keeps `styling-motion` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
