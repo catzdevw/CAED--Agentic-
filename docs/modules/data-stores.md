@@ -42,3 +42,8 @@ Design of the 9 typed data modules and clean seam for replacing static mock expo
 ## Extension & Evolution Notes
 
 When extending **Data Layer Architecture (`src/data/*.ts`)**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
+
+## Design Rationale & Trade-Offs
+
+- Favors clarity, traceability, and incremental evolution over premature abstraction.
+- Keeps `data-stores` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
