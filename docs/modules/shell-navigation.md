@@ -47,3 +47,8 @@ When extending **Application Shell (`Sidebar`, `Header`, `CommandPalette`)**, pr
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `shell-navigation` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `shell-navigation` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
