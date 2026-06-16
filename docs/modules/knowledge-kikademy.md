@@ -42,3 +42,8 @@ Combining structured `LearningPath` -> `KikademyModule` -> `KikademyLesson` curr
 ## Extension & Evolution Notes
 
 When extending **Knowledge Hub & Kikademy (`KnowledgeView.tsx`)**, preserve backward compatibility with existing `Kikiam--Agentic-Engineering-Dashboard` conventions and update this document alongside any structural or behavioral change.
+
+## Design Rationale & Trade-Offs
+
+- Favors clarity, traceability, and incremental evolution over premature abstraction.
+- Keeps `knowledge-kikademy` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
