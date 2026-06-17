@@ -47,3 +47,8 @@ When extending **Harness Overview & Doctrine (`HarnessOverview`, `HarnessDoctrin
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `harness-overview-doctrine` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `harness-overview-doctrine` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
