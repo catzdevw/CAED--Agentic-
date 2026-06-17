@@ -47,3 +47,8 @@ When extending **Harness Lifecycle & Roles (`HarnessLifecycle`, `HarnessRoles`)*
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `harness-lifecycle-roles` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `harness-lifecycle-roles` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
