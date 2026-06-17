@@ -47,3 +47,8 @@ When extending **Projects Workspace (`ProjectsListView` & `ProjectDetailView`)**
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `projects-list-detail` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `projects-list-detail` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
