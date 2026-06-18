@@ -47,3 +47,8 @@ When extending **TypeScript Domain Schema (`src/types/index.ts`)**, preserve bac
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `types-schema` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `types-schema` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
