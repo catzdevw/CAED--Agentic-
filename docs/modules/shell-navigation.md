@@ -52,3 +52,8 @@ When extending **Application Shell (`Sidebar`, `Header`, `CommandPalette`)**, pr
 
 - Trace inputs and rendered outputs step by step when diagnosing `shell-navigation` behavior.
 - Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
+
+## Security & Hygiene Notes
+
+- Never embed credentials, tokens, or sensitive user records directly inside `shell-navigation` source files.
+- Enforce validation at module boundaries before persisting or transmitting data.
