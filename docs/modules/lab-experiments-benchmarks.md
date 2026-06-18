@@ -47,3 +47,8 @@ When extending **Lab Sandbox & Benchmarks (`LabView.tsx`)**, preserve backward c
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `lab-experiments-benchmarks` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `lab-experiments-benchmarks` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
