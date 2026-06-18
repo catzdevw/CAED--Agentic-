@@ -47,3 +47,8 @@ When extending **Data Layer Architecture (`src/data/*.ts`)**, preserve backward 
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `data-stores` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `data-stores` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
