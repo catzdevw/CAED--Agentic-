@@ -47,3 +47,8 @@ When extending **Shared Common Components (`StatusBadge`, `EmptyState`, `Toast`)
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `common-ui-primitives` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `common-ui-primitives` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
