@@ -47,3 +47,8 @@ When extending **Google GenAI SDK Integration**, preserve backward compatibility
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `ai-genai-integration` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `ai-genai-integration` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
