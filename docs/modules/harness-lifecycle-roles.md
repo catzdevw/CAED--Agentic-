@@ -52,3 +52,8 @@ When extending **Harness Lifecycle & Roles (`HarnessLifecycle`, `HarnessRoles`)*
 
 - Trace inputs and rendered outputs step by step when diagnosing `harness-lifecycle-roles` behavior.
 - Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
+
+## Security & Hygiene Notes
+
+- Never embed credentials, tokens, or sensitive user records directly inside `harness-lifecycle-roles` source files.
+- Enforce validation at module boundaries before persisting or transmitting data.
