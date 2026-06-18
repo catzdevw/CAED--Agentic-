@@ -47,3 +47,8 @@ When extending **Knowledge Hub & Kikademy (`KnowledgeView.tsx`)**, preserve back
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `knowledge-kikademy` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `knowledge-kikademy` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
