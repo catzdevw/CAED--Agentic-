@@ -47,3 +47,8 @@ When extending **Engineering Memory & Activity (`MemoryView.tsx`)**, preserve ba
 
 - Favors clarity, traceability, and incremental evolution over premature abstraction.
 - Keeps `memory-timeline` aligned with the overall architecture of `Kikiam--Agentic-Engineering-Dashboard`.
+
+## Debugging & Inspection Tips
+
+- Trace inputs and rendered outputs step by step when diagnosing `memory-timeline` behavior.
+- Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
