@@ -52,3 +52,8 @@ When extending **UI Harness & File Explorer (`HarnessUIHarness`, `HarnessExplore
 
 - Trace inputs and rendered outputs step by step when diagnosing `harness-ui-explorer` behavior.
 - Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
+
+## Security & Hygiene Notes
+
+- Never embed credentials, tokens, or sensitive user records directly inside `harness-ui-explorer` source files.
+- Enforce validation at module boundaries before persisting or transmitting data.
