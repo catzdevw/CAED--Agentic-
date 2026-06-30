@@ -57,3 +57,7 @@ When extending **Command Center (`CommandCenterView.tsx`)**, preserve backward c
 
 - Never embed credentials, tokens, or sensitive user records directly inside `command-center` source files.
 - Enforce validation at module boundaries before persisting or transmitting data.
+
+## Contributor Onboarding Notes
+
+New contributors touching **Command Center (`CommandCenterView.tsx`)** should read `overview.md`, inspect the related paths in `project-structure.md`, and run the verification commands in `setup-and-development.md` first.
