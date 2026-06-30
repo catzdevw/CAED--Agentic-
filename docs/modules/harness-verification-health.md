@@ -57,3 +57,7 @@ When extending **Harness Verification & Health (`HarnessVerification`, `HarnessH
 
 - Never embed credentials, tokens, or sensitive user records directly inside `harness-verification-health` source files.
 - Enforce validation at module boundaries before persisting or transmitting data.
+
+## Contributor Onboarding Notes
+
+New contributors touching **Harness Verification & Health (`HarnessVerification`, `HarnessHealth`)** should read `overview.md`, inspect the related paths in `project-structure.md`, and run the verification commands in `setup-and-development.md` first.
