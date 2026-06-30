@@ -57,3 +57,7 @@ When extending **Settings & Integrations (`SettingsView.tsx`)**, preserve backwa
 
 - Never embed credentials, tokens, or sensitive user records directly inside `settings-integrations` source files.
 - Enforce validation at module boundaries before persisting or transmitting data.
+
+## Contributor Onboarding Notes
+
+New contributors touching **Settings & Integrations (`SettingsView.tsx`)** should read `overview.md`, inspect the related paths in `project-structure.md`, and run the verification commands in `setup-and-development.md` first.
