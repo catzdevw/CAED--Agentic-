@@ -52,3 +52,8 @@ When extending **Tailwind CSS v4 & Framer Motion System**, preserve backward com
 
 - Trace inputs and rendered outputs step by step when diagnosing `styling-motion` behavior.
 - Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
+
+## Security & Hygiene Notes
+
+- Never embed credentials, tokens, or sensitive user records directly inside `styling-motion` source files.
+- Enforce validation at module boundaries before persisting or transmitting data.
