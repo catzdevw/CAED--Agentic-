@@ -57,3 +57,7 @@ When extending **Knowledge Hub & Kikademy (`KnowledgeView.tsx`)**, preserve back
 
 - Never embed credentials, tokens, or sensitive user records directly inside `knowledge-kikademy` source files.
 - Enforce validation at module boundaries before persisting or transmitting data.
+
+## Contributor Onboarding Notes
+
+New contributors touching **Knowledge Hub & Kikademy (`KnowledgeView.tsx`)** should read `overview.md`, inspect the related paths in `project-structure.md`, and run the verification commands in `setup-and-development.md` first.
