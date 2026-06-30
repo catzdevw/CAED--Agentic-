@@ -57,3 +57,7 @@ When extending **Application Shell (`Sidebar`, `Header`, `CommandPalette`)**, pr
 
 - Never embed credentials, tokens, or sensitive user records directly inside `shell-navigation` source files.
 - Enforce validation at module boundaries before persisting or transmitting data.
+
+## Contributor Onboarding Notes
+
+New contributors touching **Application Shell (`Sidebar`, `Header`, `CommandPalette`)** should read `overview.md`, inspect the related paths in `project-structure.md`, and run the verification commands in `setup-and-development.md` first.
