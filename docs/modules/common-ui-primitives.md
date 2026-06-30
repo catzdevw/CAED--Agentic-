@@ -52,3 +52,8 @@ When extending **Shared Common Components (`StatusBadge`, `EmptyState`, `Toast`)
 
 - Trace inputs and rendered outputs step by step when diagnosing `common-ui-primitives` behavior.
 - Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
+
+## Security & Hygiene Notes
+
+- Never embed credentials, tokens, or sensitive user records directly inside `common-ui-primitives` source files.
+- Enforce validation at module boundaries before persisting or transmitting data.
