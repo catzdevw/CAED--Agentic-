@@ -52,3 +52,8 @@ When extending **Engineering Stack Catalog (`EngineeringStackView.tsx`)**, prese
 
 - Trace inputs and rendered outputs step by step when diagnosing `engineering-stack` behavior.
 - Cross-check against the file map in `project-structure.md` and workflows in `how-it-works.md`.
+
+## Security & Hygiene Notes
+
+- Never embed credentials, tokens, or sensitive user records directly inside `engineering-stack` source files.
+- Enforce validation at module boundaries before persisting or transmitting data.
