@@ -57,3 +57,7 @@ When extending **Harness Tools & Export (`HarnessTools`, `HarnessExport`)**, pre
 
 - Never embed credentials, tokens, or sensitive user records directly inside `harness-tools-export` source files.
 - Enforce validation at module boundaries before persisting or transmitting data.
+
+## Contributor Onboarding Notes
+
+New contributors touching **Harness Tools & Export (`HarnessTools`, `HarnessExport`)** should read `overview.md`, inspect the related paths in `project-structure.md`, and run the verification commands in `setup-and-development.md` first.
