@@ -25,3 +25,7 @@ Navigate to `HarnessView` -> `export` sub-section -> Assemble canonical doctrine
 ## Lab Experiment to Memory Loop
 
 Run a `LabExperiment` -> Record `BenchmarkRun` metrics -> Capture findings as a `MemoryRecord` lesson -> Update `PROMPT_LIBRARY` or `ENGINEERING_STACK`.
+
+## Command Palette Power-User Flow
+
+Invoke `CommandPalette` from any screen to jump directly to a workspace, project detail, or HARNESS sub-section without leaving the keyboard.
