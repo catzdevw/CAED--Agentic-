@@ -13,3 +13,11 @@ npm install
 ```
 
 Run this command from the repository root of `Kikiam--Agentic-Engineering-Dashboard` to install dependencies.
+
+## Start Vite dev server (port 3000)
+
+```bash
+npm run dev
+```
+
+Run this command from the repository root of `Kikiam--Agentic-Engineering-Dashboard` to start vite dev server (port 3000).
