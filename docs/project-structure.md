@@ -73,3 +73,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessVerification.tsx`
 - **Responsibility:** Gate criteria and evidence inspection across Build, Tests, Runtime, Review, and Security gates.
+
+### `src/components/harness/HarnessUIHarness.tsx`
+
+- **Path:** `src/components/harness/HarnessUIHarness.tsx`
+- **Responsibility:** UI governance specifications sourced from `HARNESS_UI_DOCTRINE`.
