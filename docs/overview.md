@@ -19,3 +19,7 @@ Built around 10 primary `NavigationSection` workspaces (`command-center`, `proje
 ## Typed Domain Architecture
 
 `src/types/index.ts` defines strongly typed domain contracts for projects, phases, slices, verification gates (`PASS`/`PENDING`/`BLOCKED`/`NOT_EVALUATED`/`FAILED`), agents, prompt templates, workflows, lab experiments, benchmarks, and memory records.
+
+## Modular Data Layer
+
+Nine focused datasets in `src/data/` (`projectsData`, `harnessData`, `agentsData`, `workflowsData`, `stackData`, `knowledgeData`, `labData`, `memoryData`, `settingsData`) power instant interactive exploration and cleanly separate state from UI components.
