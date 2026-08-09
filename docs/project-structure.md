@@ -78,3 +78,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessUIHarness.tsx`
 - **Responsibility:** UI governance specifications sourced from `HARNESS_UI_DOCTRINE`.
+
+### `src/components/harness/HarnessExplorer.tsx`
+
+- **Path:** `src/components/harness/HarnessExplorer.tsx`
+- **Responsibility:** Interactive file browser over `HARNESS_FILES_EXPLORER` canonical documents.
