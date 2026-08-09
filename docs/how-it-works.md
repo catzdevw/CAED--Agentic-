@@ -5,3 +5,7 @@ This guide traces the core execution paths, operational lifecycles, and design b
 ## System Summary
 
 Interactive React 19 + TypeScript control plane for autonomous AI agents, KIKIAM HARNESS governance, workflows, knowledge, lab benchmarks, and engineering memory.
+
+## Local Dev & Typecheck Workflow
+
+Install with `npm install`, copy `.env.example` to `.env` if needed, run `npm run dev` (`http://localhost:3000`), and verify types via `npm run lint`.
