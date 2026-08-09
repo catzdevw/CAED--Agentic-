@@ -23,3 +23,7 @@ Built around 10 primary `NavigationSection` workspaces (`command-center`, `proje
 ## Modular Data Layer
 
 Nine focused datasets in `src/data/` (`projectsData`, `harnessData`, `agentsData`, `workflowsData`, `stackData`, `knowledgeData`, `labData`, `memoryData`, `settingsData`) power instant interactive exploration and cleanly separate state from UI components.
+
+## Modern Frontend Stack
+
+React 19 + Vite 8 + Tailwind CSS v4 + Motion animations + Lucide icons + `@google/genai` SDK support, running locally at `http://localhost:3000`.
