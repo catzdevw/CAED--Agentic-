@@ -37,3 +37,11 @@ npm run build
 ```
 
 Run this command from the repository root of `Kikiam--Agentic-Engineering-Dashboard` to build production bundle.
+
+## Preview production build
+
+```bash
+npm run preview
+```
+
+Run this command from the repository root of `Kikiam--Agentic-Engineering-Dashboard` to preview production build.
