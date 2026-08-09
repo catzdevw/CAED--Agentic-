@@ -63,3 +63,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessLifecycle.tsx`
 - **Responsibility:** Stage-by-stage visualization of `HARNESS_LIFECYCLE_STAGES` from phase planning to gate promotion.
+
+### `src/components/harness/HarnessRoles.tsx`
+
+- **Path:** `src/components/harness/HarnessRoles.tsx`
+- **Responsibility:** Definitions and boundaries of `HARNESS_ROLES` across planner, implementer, verifier, and reviewer roles.
