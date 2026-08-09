@@ -93,3 +93,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessHealth.tsx`
 - **Responsibility:** Health indicators and compliance checks across projects and slices.
+
+### `src/components/harness/HarnessExport.tsx`
+
+- **Path:** `src/components/harness/HarnessExport.tsx`
+- **Responsibility:** Exporting portable HARNESS bundles, checklists, and prompt context packs.
