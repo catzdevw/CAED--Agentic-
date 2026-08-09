@@ -21,3 +21,7 @@ Select an `AgentEntity` in `AgentsView` -> Pair with a `PromptTemplate` -> Map t
 ## Harness Context Export Workflow
 
 Navigate to `HarnessView` -> `export` sub-section -> Assemble canonical doctrine, lifecycle, and UI rules -> Copy/export for an external AI session.
+
+## Lab Experiment to Memory Loop
+
+Run a `LabExperiment` -> Record `BenchmarkRun` metrics -> Capture findings as a `MemoryRecord` lesson -> Update `PROMPT_LIBRARY` or `ENGINEERING_STACK`.
