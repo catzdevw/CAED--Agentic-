@@ -8,3 +8,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/App.tsx`
 - **Responsibility:** Top-level application coordinator managing active navigation section, selected project, command palette modal, toast notifications, and section routing.
+
+### `src/types/index.ts`
+
+- **Path:** `src/types/index.ts`
+- **Responsibility:** Central TypeScript domain schema covering all 10 workspaces, sub-sections, statuses, verification gates, agents, workflows, lab, and memory records.
