@@ -13,3 +13,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/types/index.ts`
 - **Responsibility:** Central TypeScript domain schema covering all 10 workspaces, sub-sections, statuses, verification gates, agents, workflows, lab, and memory records.
+
+### `src/components/shell/Sidebar.tsx`
+
+- **Path:** `src/components/shell/Sidebar.tsx`
+- **Responsibility:** Primary left navigation rail switching across all 10 `NavigationSection` workspaces with active-state indicators.
