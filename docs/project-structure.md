@@ -133,3 +133,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/settings/SettingsView.tsx`
 - **Responsibility:** Platform configuration and integration status view powered by `INTEGRATIONS_LIST` and `USER_ENGINEERING_DEFAULTS`.
+
+### `src/components/common/`
+
+- **Path:** `src/components/common/`
+- **Responsibility:** Shared UI primitives: `EmptyState.tsx`, `StatusBadge.tsx`, and `Toast.tsx`.
