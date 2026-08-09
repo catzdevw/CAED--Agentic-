@@ -138,3 +138,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/common/`
 - **Responsibility:** Shared UI primitives: `EmptyState.tsx`, `StatusBadge.tsx`, and `Toast.tsx`.
+
+### `src/data/`
+
+- **Path:** `src/data/`
+- **Responsibility:** Nine strongly typed data modules powering each dashboard workspace.
