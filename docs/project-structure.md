@@ -18,3 +18,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/shell/Sidebar.tsx`
 - **Responsibility:** Primary left navigation rail switching across all 10 `NavigationSection` workspaces with active-state indicators.
+
+### `src/components/shell/Header.tsx`
+
+- **Path:** `src/components/shell/Header.tsx`
+- **Responsibility:** Top bar displaying current workspace context, quick actions, and Command Palette trigger.
