@@ -103,3 +103,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/agents/AgentsView.tsx`
 - **Responsibility:** Four-tab workspace (`library`, `models`, `prompts`, `role-mapping`) backed by `AGENTS_LIBRARY`, `PROMPT_LIBRARY`, and `ROLE_MAPPINGS`.
+
+### `src/components/workflows/WorkflowsView.tsx`
+
+- **Path:** `src/components/workflows/WorkflowsView.tsx`
+- **Responsibility:** Multi-agent workflow orchestrator visualizing `WORKFLOWS_LIBRARY` step chains and handoffs.
