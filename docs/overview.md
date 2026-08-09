@@ -15,3 +15,7 @@ An interactive engineering control plane for managing, monitoring, and orchestra
 ## Application Shell & Navigation
 
 Built around 10 primary `NavigationSection` workspaces (`command-center`, `projects`, `harness`, `agents`, `workflows`, `stack`, `knowledge`, `lab`, `memory`, `settings`) accessible from `Sidebar`, `Header`, and keyboard `CommandPalette`.
+
+## Typed Domain Architecture
+
+`src/types/index.ts` defines strongly typed domain contracts for projects, phases, slices, verification gates (`PASS`/`PENDING`/`BLOCKED`/`NOT_EVALUATED`/`FAILED`), agents, prompt templates, workflows, lab experiments, benchmarks, and memory records.
