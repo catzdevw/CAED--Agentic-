@@ -58,3 +58,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessDoctrine.tsx`
 - **Responsibility:** Interactive viewer for `HARNESS_DOCTRINE_PILLARS` and non-negotiable engineering principles.
+
+### `src/components/harness/HarnessLifecycle.tsx`
+
+- **Path:** `src/components/harness/HarnessLifecycle.tsx`
+- **Responsibility:** Stage-by-stage visualization of `HARNESS_LIFECYCLE_STAGES` from phase planning to gate promotion.
