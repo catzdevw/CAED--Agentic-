@@ -128,3 +128,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/memory/MemoryView.tsx`
 - **Responsibility:** Three-tab institutional memory viewer (`decisions`, `lessons`, `activity`) backed by `ENGINEERING_MEMORY` and `ACTIVITY_TIMELINE`.
+
+### `src/components/settings/SettingsView.tsx`
+
+- **Path:** `src/components/settings/SettingsView.tsx`
+- **Responsibility:** Platform configuration and integration status view powered by `INTEGRATIONS_LIST` and `USER_ENGINEERING_DEFAULTS`.
