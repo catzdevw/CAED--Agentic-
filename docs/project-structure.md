@@ -23,3 +23,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/shell/Header.tsx`
 - **Responsibility:** Top bar displaying current workspace context, quick actions, and Command Palette trigger.
+
+### `src/components/shell/CommandPalette.tsx`
+
+- **Path:** `src/components/shell/CommandPalette.tsx`
+- **Responsibility:** Keyboard-accessible global search and quick-jump palette across views, projects, and tools.
