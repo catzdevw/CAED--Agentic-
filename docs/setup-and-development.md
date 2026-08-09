@@ -1,0 +1,7 @@
+# Kikiam — Agentic Engineering Dashboard — Setup & Local Development
+
+Follow this guide to set up `Kikiam--Agentic-Engineering-Dashboard` locally and run its core verification commands.
+
+## Stack Requirements
+
+- **Toolchain:** React 19, TypeScript 5.8, Vite 8, Tailwind CSS v4, Lucide React, Motion (Framer Motion), `@google/genai` SDK, Express 4
