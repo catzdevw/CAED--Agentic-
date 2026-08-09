@@ -29,3 +29,7 @@ Run a `LabExperiment` -> Record `BenchmarkRun` metrics -> Capture findings as a 
 ## Command Palette Power-User Flow
 
 Invoke `CommandPalette` from any screen to jump directly to a workspace, project detail, or HARNESS sub-section without leaving the keyboard.
+
+## Backend API Transition Plan
+
+Replace static `src/data/*.ts` imports with async repository hooks backed by Express or NestJS endpoints while keeping `src/types/index.ts` unchanged.
