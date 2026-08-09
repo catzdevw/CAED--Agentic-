@@ -9,3 +9,7 @@ Interactive React 19 + TypeScript control plane for autonomous AI agents, KIKIAM
 ## Local Dev & Typecheck Workflow
 
 Install with `npm install`, copy `.env.example` to `.env` if needed, run `npm run dev` (`http://localhost:3000`), and verify types via `npm run lint`.
+
+## Project Slice Verification Workflow
+
+Open a project in `ProjectDetailView` -> Inspect active `Slice` tasks -> Review `Build`/`Tests`/`Runtime`/`Review`/`Security` gates -> Promote slice to `DONE`.
