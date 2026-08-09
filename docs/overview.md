@@ -11,3 +11,7 @@ React 19, TypeScript 5.8, Vite 8, Tailwind CSS v4, Lucide React, Motion (Framer 
 ## Repository Purpose
 
 An interactive engineering control plane for managing, monitoring, and orchestrating autonomous AI agents, KIKIAM HARNESS rules, multi-agent workflows, evaluation labs, Kikademy knowledge paths, and persistent engineering memory.
+
+## Application Shell & Navigation
+
+Built around 10 primary `NavigationSection` workspaces (`command-center`, `projects`, `harness`, `agents`, `workflows`, `stack`, `knowledge`, `lab`, `memory`, `settings`) accessible from `Sidebar`, `Header`, and keyboard `CommandPalette`.
