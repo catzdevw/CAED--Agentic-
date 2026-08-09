@@ -21,3 +21,11 @@ npm run dev
 ```
 
 Run this command from the repository root of `Kikiam--Agentic-Engineering-Dashboard` to start vite dev server (port 3000).
+
+## Run TypeScript type check
+
+```bash
+npm run lint
+```
+
+Run this command from the repository root of `Kikiam--Agentic-Engineering-Dashboard` to run typescript type check.
