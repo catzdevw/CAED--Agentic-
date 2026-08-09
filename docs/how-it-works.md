@@ -13,3 +13,7 @@ Install with `npm install`, copy `.env.example` to `.env` if needed, run `npm ru
 ## Project Slice Verification Workflow
 
 Open a project in `ProjectDetailView` -> Inspect active `Slice` tasks -> Review `Build`/`Tests`/`Runtime`/`Review`/`Security` gates -> Promote slice to `DONE`.
+
+## Agent Role Assignment Workflow
+
+Select an `AgentEntity` in `AgentsView` -> Pair with a `PromptTemplate` -> Map to a HARNESS role via `ROLE_MAPPINGS` -> Attach to a `WorkflowItem`.
