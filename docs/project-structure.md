@@ -33,3 +33,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/commandCenter/CommandCenterView.tsx`
 - **Responsibility:** Real-time operational summary of active projects, agent status, verification gates, and recent activity.
+
+### `src/components/projects/ProjectsListView.tsx`
+
+- **Path:** `src/components/projects/ProjectsListView.tsx`
+- **Responsibility:** Portfolio view listing managed projects from `INITIAL_PROJECTS` with status filtering and selection.
