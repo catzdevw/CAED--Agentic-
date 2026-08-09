@@ -53,3 +53,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessOverview.tsx`
 - **Responsibility:** High-level summary of `HARNESS_METADATA`, maturity, and core contract.
+
+### `src/components/harness/HarnessDoctrine.tsx`
+
+- **Path:** `src/components/harness/HarnessDoctrine.tsx`
+- **Responsibility:** Interactive viewer for `HARNESS_DOCTRINE_PILLARS` and non-negotiable engineering principles.
