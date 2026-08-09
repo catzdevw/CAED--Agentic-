@@ -68,3 +68,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessRoles.tsx`
 - **Responsibility:** Definitions and boundaries of `HARNESS_ROLES` across planner, implementer, verifier, and reviewer roles.
+
+### `src/components/harness/HarnessVerification.tsx`
+
+- **Path:** `src/components/harness/HarnessVerification.tsx`
+- **Responsibility:** Gate criteria and evidence inspection across Build, Tests, Runtime, Review, and Security gates.
