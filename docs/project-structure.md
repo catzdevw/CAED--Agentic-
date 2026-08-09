@@ -43,3 +43,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/projects/ProjectDetailView.tsx`
 - **Responsibility:** Deep-dive project workspace showing phases, slices, task checklists, and `VerificationGate` states.
+
+### `src/components/harness/HarnessView.tsx`
+
+- **Path:** `src/components/harness/HarnessView.tsx`
+- **Responsibility:** Container routing across the 10 `HarnessSubSection` modules.
