@@ -17,3 +17,7 @@ Open a project in `ProjectDetailView` -> Inspect active `Slice` tasks -> Review 
 ## Agent Role Assignment Workflow
 
 Select an `AgentEntity` in `AgentsView` -> Pair with a `PromptTemplate` -> Map to a HARNESS role via `ROLE_MAPPINGS` -> Attach to a `WorkflowItem`.
+
+## Harness Context Export Workflow
+
+Navigate to `HarnessView` -> `export` sub-section -> Assemble canonical doctrine, lifecycle, and UI rules -> Copy/export for an external AI session.
