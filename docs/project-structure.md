@@ -48,3 +48,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessView.tsx`
 - **Responsibility:** Container routing across the 10 `HarnessSubSection` modules.
+
+### `src/components/harness/HarnessOverview.tsx`
+
+- **Path:** `src/components/harness/HarnessOverview.tsx`
+- **Responsibility:** High-level summary of `HARNESS_METADATA`, maturity, and core contract.
