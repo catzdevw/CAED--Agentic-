@@ -29,3 +29,11 @@ npm run lint
 ```
 
 Run this command from the repository root of `Kikiam--Agentic-Engineering-Dashboard` to run typescript type check.
+
+## Build production bundle
+
+```bash
+npm run build
+```
+
+Run this command from the repository root of `Kikiam--Agentic-Engineering-Dashboard` to build production bundle.
