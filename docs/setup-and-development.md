@@ -5,3 +5,11 @@ Follow this guide to set up `Kikiam--Agentic-Engineering-Dashboard` locally and 
 ## Stack Requirements
 
 - **Toolchain:** React 19, TypeScript 5.8, Vite 8, Tailwind CSS v4, Lucide React, Motion (Framer Motion), `@google/genai` SDK, Express 4
+
+## Install dependencies
+
+```bash
+npm install
+```
+
+Run this command from the repository root of `Kikiam--Agentic-Engineering-Dashboard` to install dependencies.
