@@ -118,3 +118,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/knowledge/KnowledgeView.tsx`
 - **Responsibility:** Four-tab knowledge hub (`kikademy`, `notes`, `resources`, `research`) backed by `KIKADEMY_LEARNING_PATHS` and `ENGINEERING_RESOURCES`.
+
+### `src/components/lab/LabView.tsx`
+
+- **Path:** `src/components/lab/LabView.tsx`
+- **Responsibility:** Four-tab experimentation lab (`experiments`, `evaluations`, `benchmarks`, `improvement-pipeline`) backed by `LAB_EXPERIMENTS` and `BENCHMARK_RUNS`.
