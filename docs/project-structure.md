@@ -113,3 +113,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/stack/EngineeringStackView.tsx`
 - **Responsibility:** Technology radar and approved stack catalog powered by `STACK_CATEGORIES` and `ENGINEERING_STACK`.
+
+### `src/components/knowledge/KnowledgeView.tsx`
+
+- **Path:** `src/components/knowledge/KnowledgeView.tsx`
+- **Responsibility:** Four-tab knowledge hub (`kikademy`, `notes`, `resources`, `research`) backed by `KIKADEMY_LEARNING_PATHS` and `ENGINEERING_RESOURCES`.
