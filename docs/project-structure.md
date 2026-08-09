@@ -83,3 +83,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessExplorer.tsx`
 - **Responsibility:** Interactive file browser over `HARNESS_FILES_EXPLORER` canonical documents.
+
+### `src/components/harness/HarnessTools.tsx`
+
+- **Path:** `src/components/harness/HarnessTools.tsx`
+- **Responsibility:** Engineering tools and automation helpers integrated with the HARNESS.
