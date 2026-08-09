@@ -28,3 +28,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/shell/CommandPalette.tsx`
 - **Responsibility:** Keyboard-accessible global search and quick-jump palette across views, projects, and tools.
+
+### `src/components/commandCenter/CommandCenterView.tsx`
+
+- **Path:** `src/components/commandCenter/CommandCenterView.tsx`
+- **Responsibility:** Real-time operational summary of active projects, agent status, verification gates, and recent activity.
