@@ -123,3 +123,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/lab/LabView.tsx`
 - **Responsibility:** Four-tab experimentation lab (`experiments`, `evaluations`, `benchmarks`, `improvement-pipeline`) backed by `LAB_EXPERIMENTS` and `BENCHMARK_RUNS`.
+
+### `src/components/memory/MemoryView.tsx`
+
+- **Path:** `src/components/memory/MemoryView.tsx`
+- **Responsibility:** Three-tab institutional memory viewer (`decisions`, `lessons`, `activity`) backed by `ENGINEERING_MEMORY` and `ACTIVITY_TIMELINE`.
