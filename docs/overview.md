@@ -7,3 +7,7 @@ This guide explains what **Kikiam — Agentic Engineering Dashboard** is, why it
 ## Technology Stack
 
 React 19, TypeScript 5.8, Vite 8, Tailwind CSS v4, Lucide React, Motion (Framer Motion), `@google/genai` SDK, Express 4.
+
+## Repository Purpose
+
+An interactive engineering control plane for managing, monitoring, and orchestrating autonomous AI agents, KIKIAM HARNESS rules, multi-agent workflows, evaluation labs, Kikademy knowledge paths, and persistent engineering memory.
