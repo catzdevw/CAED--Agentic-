@@ -88,3 +88,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessTools.tsx`
 - **Responsibility:** Engineering tools and automation helpers integrated with the HARNESS.
+
+### `src/components/harness/HarnessHealth.tsx`
+
+- **Path:** `src/components/harness/HarnessHealth.tsx`
+- **Responsibility:** Health indicators and compliance checks across projects and slices.
