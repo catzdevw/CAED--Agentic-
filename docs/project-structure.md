@@ -98,3 +98,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/harness/HarnessExport.tsx`
 - **Responsibility:** Exporting portable HARNESS bundles, checklists, and prompt context packs.
+
+### `src/components/agents/AgentsView.tsx`
+
+- **Path:** `src/components/agents/AgentsView.tsx`
+- **Responsibility:** Four-tab workspace (`library`, `models`, `prompts`, `role-mapping`) backed by `AGENTS_LIBRARY`, `PROMPT_LIBRARY`, and `ROLE_MAPPINGS`.
