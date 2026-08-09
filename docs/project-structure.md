@@ -38,3 +38,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/projects/ProjectsListView.tsx`
 - **Responsibility:** Portfolio view listing managed projects from `INITIAL_PROJECTS` with status filtering and selection.
+
+### `src/components/projects/ProjectDetailView.tsx`
+
+- **Path:** `src/components/projects/ProjectDetailView.tsx`
+- **Responsibility:** Deep-dive project workspace showing phases, slices, task checklists, and `VerificationGate` states.
