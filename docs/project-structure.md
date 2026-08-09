@@ -108,3 +108,8 @@ This document maps the key files and directories in `Kikiam--Agentic-Engineering
 
 - **Path:** `src/components/workflows/WorkflowsView.tsx`
 - **Responsibility:** Multi-agent workflow orchestrator visualizing `WORKFLOWS_LIBRARY` step chains and handoffs.
+
+### `src/components/stack/EngineeringStackView.tsx`
+
+- **Path:** `src/components/stack/EngineeringStackView.tsx`
+- **Responsibility:** Technology radar and approved stack catalog powered by `STACK_CATEGORIES` and `ENGINEERING_STACK`.
