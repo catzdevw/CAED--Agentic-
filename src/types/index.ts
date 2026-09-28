@@ -105,6 +105,27 @@ export interface Project {
   verificationState?: 'UNKNOWN' | 'PASS' | 'WARN' | 'FAIL';
   externalLinks?: Array<{ label: string; url: string }>;
   archivedAt?: string;
+  repositoryStatus?: 'LIVE' | 'STALE' | 'NOT_CONFIGURED' | 'UNAVAILABLE' | 'AUTH_FAILED' | 'RATE_LIMITED' | 'ERROR';
+  repositorySnapshot?: {
+    defaultBranch: string;
+    selectedBranch: string;
+    headSha: string;
+    commitMessage: string;
+    aheadBy: number | null;
+    behindBy: number | null;
+    openPullRequests: Array<{ number: number; title: string; url: string; draft: boolean }>;
+    workflow: null | {
+      id: number;
+      name: string;
+      status: string;
+      conclusion: string | null;
+      url: string;
+      createdAt: string;
+    };
+    syncedAt: string;
+    stale?: boolean;
+    error?: string;
+  };
 }
 
 export interface HarnessFile {
