@@ -43,7 +43,7 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
   const [selectedSlice, setSelectedSlice] = useState<Slice | null>(defaultSlice || null);
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <div className="space-y-6 max-w-[1600px] mx-auto w-full pb-12">
       {/* Back button & Breadcrumb */}
       <div className="flex items-center gap-3">
         <button
