@@ -3,7 +3,8 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import { config } from './config';
 import { INITIAL_PROJECTS } from '../src/data/projectsData';
-import { ACTIVITY_TIMELINE } from '../src/data/memoryData';
+import { ACTIVITY_TIMELINE, ENGINEERING_MEMORY } from '../src/data/memoryData';
+import { PROMPT_LIBRARY } from '../src/data/agentsData';
 import { USER_ENGINEERING_DEFAULTS } from '../src/data/settingsData';
 
 const directory = path.dirname(config.databasePath);
@@ -66,5 +67,14 @@ function seed<T>(key: string, value: T) {
 
 seed('projects', INITIAL_PROJECTS);
 seed('activity', ACTIVITY_TIMELINE);
+seed('memory', ENGINEERING_MEMORY);
+seed(
+  'prompts',
+  PROMPT_LIBRARY.map((prompt) => ({
+    ...prompt,
+    source: 'SEED' as const,
+    version: prompt.version || '1.0.0',
+  }))
+);
 seed('settings', USER_ENGINEERING_DEFAULTS);
 seed('integration-probes', {});
