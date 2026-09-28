@@ -1,4 +1,13 @@
-import type { ActivityEvent, AiExperimentRun, IntegrationStatus, MemoryRecord, Project, PromptTemplate } from '../types';
+import type {
+  ActivityEvent,
+  AiExperimentRun,
+  EngineeringSettings,
+  IntegrationStatus,
+  MemoryRecord,
+  Project,
+  ProjectSyncResult,
+  PromptTemplate,
+} from '../types';
 
 export interface PlatformStatus {
   runtime: {
@@ -125,13 +134,13 @@ export const deletePrompt = (id: string) =>
   apiFetch<void>('/api/prompts/' + encodeURIComponent(id), { method: 'DELETE' });
 
 export const loadActivity = () => apiFetch<ActivityEvent[]>('/api/activity');
-export const loadSettings = () => apiFetch<Record<string, any>>('/api/settings');
+export const loadSettings = () => apiFetch<EngineeringSettings>('/api/settings');
 export const loadPlatformStatus = () => apiFetch<PlatformStatus>('/api/status');
 export const loadHarnessHealth = () =>
   apiFetch<HarnessHealthResponse>('/api/harness/health');
 
-export const saveSettings = (settings: Record<string, unknown>) =>
-  apiFetch<Record<string, unknown>>('/api/settings', {
+export const saveSettings = (settings: EngineeringSettings) =>
+  apiFetch<EngineeringSettings>('/api/settings', {
     method: 'PUT',
     body: JSON.stringify(settings),
   });
@@ -143,7 +152,7 @@ export const testIntegration = (id: string) =>
   });
 
 export const syncProjects = () =>
-  apiFetch<{ projects: Project[]; results: any[]; checkedAt: string }>(
+  apiFetch<{ projects: Project[]; results: ProjectSyncResult[]; checkedAt: string }>(
     '/api/github/sync-projects',
     { method: 'POST', body: '{}' }
   );
