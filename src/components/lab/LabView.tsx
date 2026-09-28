@@ -18,20 +18,19 @@ export const LabView: React.FC<LabViewProps> = ({
 }) => {
   const [selectedExperiment, setSelectedExperiment] = useState<LabExperiment>(LAB_EXPERIMENTS[0]);
 
-  const handleProposeChange = (exp: LabExperiment) => {
-    onShowToast(`Harness Proposal submitted for ${exp.code}: Pending Human Review by Jhayr.`);
-  };
-
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-neutral-800 gap-3">
         <div>
+          <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 mb-1">
+            LIVE RUNNER + CURATED HISTORICAL EVIDENCE
+          </div>
           <h1 className="text-lg font-semibold tracking-tight text-neutral-100 font-sans">
             Agentic Lab & Continuous Improvement
           </h1>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Live model execution plus empirical experimentation. Laboratory findings do NOT automatically alter governing Harness doctrine without Human Authority.
+            Live model execution is persisted by the platform. Historical experiments, evaluations, and benchmarks below remain curated reference records and do not automatically alter Harness doctrine.
           </p>
         </div>
 
@@ -68,7 +67,7 @@ export const LabView: React.FC<LabViewProps> = ({
           {/* Left Column (5 cols): Experiment List */}
           <div className="lg:col-span-5 space-y-2">
             <h2 className="text-xs font-mono uppercase tracking-wider text-neutral-400 mb-2">
-              Laboratory Experiments ({LAB_EXPERIMENTS.length})
+              Curated Laboratory Experiments ({LAB_EXPERIMENTS.length})
             </h2>
 
             <div className="space-y-2">
@@ -258,7 +257,7 @@ export const LabView: React.FC<LabViewProps> = ({
               Benchmark Run Log
             </h2>
             <p className="text-xs text-neutral-400 mt-1 font-sans">
-              Recorded execution trials in real project repositories with Level 1 Truth evidence.
+              Curated historical benchmark records. Evidence strings describe the recorded source; this view does not re-run or independently re-verify those trials.
             </p>
           </div>
 
