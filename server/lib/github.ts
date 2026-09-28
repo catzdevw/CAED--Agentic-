@@ -185,7 +185,7 @@ export async function getRepositorySnapshot(repository: string, requestedBranch?
           id: latestWorkflow.id,
           name: latestWorkflow.name || latestWorkflow.display_title || 'Workflow',
           status: latestWorkflow.status,
-          conclusion: latestWorkflow.conclusion,
+          conclusion: latestWorkflow.conclusion ?? null,
           url: latestWorkflow.html_url,
           createdAt: latestWorkflow.created_at,
         }
