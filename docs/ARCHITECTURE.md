@@ -229,13 +229,20 @@ CI performs:
 
 1. dependency installation
 2. TypeScript validation
-3. automated tests
+3. API/security tests
 4. production build
-5. production server startup
-6. `GET /api/health`
-7. SPA root delivery
+5. Chromium installation
+6. browser product/accessibility tests at desktop and mobile viewports
+7. production server startup
+8. `GET /api/health`
+9. SPA root delivery
+10. Docker build
+11. Docker runtime health
+12. persistent Docker volume verification
 
-API tests use an isolated temporary SQLite database and do not require real production credentials.
+Browser tests run the production build against an isolated SQLite database. They cover horizontal overflow, keyboard Command Palette behavior, mobile navigation focus trapping, project create/archive dialogs, failed-save input retention, and automated WCAG A/AA checks through axe.
+
+API tests also use isolated temporary SQLite databases and do not require real production credentials.
 
 The HTTP verification endpoint is SSRF-restricted. Only hosts explicitly listed in `ALLOWED_VERIFICATION_HOSTS` plus the configured application host and allowed local development hosts may be probed.
 
