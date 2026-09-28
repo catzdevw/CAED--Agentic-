@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AgentEntity, AgentSubSection, PromptTemplate } from '../../types';
 import { AGENTS_LIBRARY, ROLE_MAPPINGS } from '../../data/agentsData';
 import { createPrompt, deletePrompt, loadPrompts, updatePrompt } from '../../lib/api';
+import { ModalDialog } from '../common/ModalDialog';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 import {
   Bot,
   Check,
@@ -76,6 +78,10 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
   const [editingPrompt, setEditingPrompt] = useState<PromptTemplate | null>(null);
   const [promptModalOpen, setPromptModalOpen] = useState(false);
   const [promptSaving, setPromptSaving] = useState(false);
+  const [promptDeleting, setPromptDeleting] = useState(false);
+  const [deletePromptTarget, setDeletePromptTarget] = useState<PromptTemplate | null>(null);
+  const [promptFormError, setPromptFormError] = useState('');
+  const [promptActionError, setPromptActionError] = useState('');
   const [promptDraft, setPromptDraft] = useState<PromptDraft>(emptyPromptDraft());
 
   const refreshPrompts = async () => {
@@ -119,12 +125,14 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
   };
 
   const openCreatePrompt = () => {
+    setPromptFormError('');
     setEditingPrompt(null);
     setPromptDraft(emptyPromptDraft());
     setPromptModalOpen(true);
   };
 
   const openEditPrompt = (prompt: PromptTemplate) => {
+    setPromptFormError('');
     if (prompt.source === 'SEED') {
       onShowToast('Curated seed prompts are read-only. Create a user prompt to customize it.');
       return;
@@ -149,6 +157,7 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
   const savePrompt = async (event: React.FormEvent) => {
     event.preventDefault();
     setPromptSaving(true);
+    setPromptFormError('');
     try {
       const payload = {
         title: promptDraft.title.trim(),
@@ -184,28 +193,31 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
       setEditingPrompt(null);
       setPromptDraft(emptyPromptDraft());
     } catch (error) {
-      onShowToast(
-        'Prompt save failed: ' + (error instanceof Error ? error.message : String(error))
+      setPromptFormError(
+        'Prompt save failed. ' + (error instanceof Error ? error.message : String(error))
       );
     } finally {
       setPromptSaving(false);
     }
   };
 
-  const removePrompt = async (prompt: PromptTemplate) => {
-    if (prompt.source === 'SEED') {
-      onShowToast('Curated seed prompts cannot be deleted.');
-      return;
-    }
-    if (!window.confirm('Delete "' + prompt.title + '" from your Prompt Library?')) return;
+  const removePrompt = async () => {
+    if (!deletePromptTarget) return;
+    setPromptDeleting(true);
+    setPromptActionError('');
     try {
-      await deletePrompt(prompt.id);
-      setPrompts((current) => current.filter((item) => item.id !== prompt.id));
-      onShowToast('Prompt deleted.');
-    } catch (error) {
-      onShowToast(
-        'Prompt delete failed: ' + (error instanceof Error ? error.message : String(error))
+      await deletePrompt(deletePromptTarget.id);
+      setPrompts((current) =>
+        current.filter((item) => item.id !== deletePromptTarget.id)
       );
+      onShowToast('Prompt deleted.');
+      setDeletePromptTarget(null);
+    } catch (error) {
+      setPromptActionError(
+        'Prompt delete failed. ' + (error instanceof Error ? error.message : String(error))
+      );
+    } finally {
+      setPromptDeleting(false);
     }
   };
 
@@ -391,8 +403,14 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
           </div>
 
           {promptError && (
-            <div className="border border-rose-900/60 bg-rose-950/20 p-4 text-xs text-rose-300">
-              Prompt Library failed to load: {promptError}
+            <div role="alert" className="border border-rose-900/60 bg-rose-950/20 p-4 text-xs text-rose-200">
+              Prompt Library failed to load. Existing prompts are unavailable until the connection recovers. {promptError}
+            </div>
+          )}
+
+          {promptActionError && (
+            <div role="alert" className="border border-rose-900/60 bg-rose-950/20 p-4 text-xs text-rose-200">
+              {promptActionError}
             </div>
           )}
 
@@ -448,7 +466,7 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => void removePrompt(prompt)}
+                            onClick={() => setDeletePromptTarget(prompt)}
                             className="p-2 text-neutral-500 hover:text-rose-300"
                             aria-label={'Delete ' + prompt.title}
                           >
@@ -521,15 +539,22 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
         </div>
       )}
 
-      {promptModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-neutral-950 border border-neutral-700 p-6">
+      <ModalDialog
+        open={promptModalOpen}
+        onClose={() => {
+          if (!promptSaving) setPromptModalOpen(false);
+        }}
+        labelledBy="prompt-form-title"
+        describedBy="prompt-form-description"
+        className="max-w-3xl"
+      >
+        <div className="p-5 sm:p-6">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
               <div>
-                <h3 className="text-sm font-semibold text-neutral-100">
+                <h3 id="prompt-form-title" className="text-sm font-semibold text-neutral-100">
                   {editingPrompt ? 'Edit User Prompt' : 'Create Personal Prompt'}
                 </h3>
-                <p className="text-[11px] text-neutral-500 mt-1">
+                <p id="prompt-form-description" className="text-[11px] text-neutral-500 mt-1">
                   User prompts persist in SQLite and remain separate from curated seeds.
                 </p>
               </div>
@@ -544,6 +569,11 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
             </div>
 
             <form onSubmit={savePrompt} className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs">
+              {promptFormError && (
+                <div role="alert" className="sm:col-span-2 border border-rose-900/60 bg-rose-950/20 p-3 text-rose-200">
+                  {promptFormError}
+                </div>
+              )}
               <label className="space-y-1 sm:col-span-2">
                 <span className="font-mono text-[10px] uppercase text-neutral-500">Title</span>
                 <input
@@ -719,8 +749,24 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
               </div>
             </form>
           </div>
-        </div>
-      )}
+      </ModalDialog>
+
+      <ConfirmDialog
+        open={Boolean(deletePromptTarget)}
+        title="Delete prompt"
+        description={
+          deletePromptTarget
+            ? '"' + deletePromptTarget.title + '" will be permanently removed from your personal Prompt Library.'
+            : ''
+        }
+        confirmLabel="Delete Prompt"
+        destructive
+        busy={promptDeleting}
+        onConfirm={() => void removePrompt()}
+        onCancel={() => {
+          if (!promptDeleting) setDeletePromptTarget(null);
+        }}
+      />
     </div>
   );
 };
