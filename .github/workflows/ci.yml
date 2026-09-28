@@ -72,3 +72,45 @@ jobs:
           curl --fail --silent http://127.0.0.1:3000/ > /tmp/index.html
           grep -q '<div id="root"></div>' /tmp/index.html
           cat /tmp/kikiam-dashboard.log
+
+      - name: Docker build
+        run: docker build -t kikiam-dashboard:ci .
+
+      - name: Docker runtime and persistent-volume smoke test
+        run: |
+          docker volume create kikiam-dashboard-ci-data >/dev/null
+          docker run -d \
+            --name kikiam-dashboard-ci \
+            -p 3010:3000 \
+            -e AUTO_SYNC_GITHUB=false \
+            -v kikiam-dashboard-ci-data:/app/data \
+            kikiam-dashboard:ci
+
+          cleanup() {
+            docker rm -f kikiam-dashboard-ci >/dev/null 2>&1 || true
+            docker volume rm kikiam-dashboard-ci-data >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          READY=0
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3010/api/health > /tmp/docker-health.json; then
+              READY=1
+              break
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' kikiam-dashboard-ci 2>/dev/null || echo false)" != "true" ]; then
+              echo "Docker container exited before becoming healthy."
+              docker logs kikiam-dashboard-ci || true
+              exit 1
+            fi
+            sleep 1
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "Docker container did not become healthy."
+            docker logs kikiam-dashboard-ci || true
+            exit 1
+          fi
+
+          cat /tmp/docker-health.json
+          docker inspect -f '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Type}}:{{.Destination}}{{end}}{{end}}' kikiam-dashboard-ci | grep -q 'volume:/app/data'
