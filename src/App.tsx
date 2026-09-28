@@ -36,6 +36,7 @@ export default function App() {
   const [activityTimeline, setActivityTimeline] = useState<ActivityEvent[]>([]);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [runtimeStateError, setRuntimeStateError] = useState('');
+  const [runtimeStateLoading, setRuntimeStateLoading] = useState(true);
   const [selectedProjectForDetail, setSelectedProjectForDetail] = useState<Project | null>(null);
   const [targetSliceId, setTargetSliceId] = useState<string | undefined>(undefined);
 
@@ -89,6 +90,7 @@ export default function App() {
         )
         .filter(Boolean);
       setRuntimeStateError(failures.join(' · '));
+      setRuntimeStateLoading(false);
     };
 
     void refreshRuntimeState();
@@ -192,6 +194,7 @@ export default function App() {
           setActiveMemorySub(sub);
         }}
         isMobileOpen={isMobileMenuOpen}
+        projectCount={projects.length}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
       />
 
@@ -214,7 +217,23 @@ export default function App() {
         {/* Viewport Workspace */}
         <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
           {activeSection === 'command-center' &&
-            (activeProject ? (
+            (runtimeStateLoading ? (
+              <section
+                className="w-full max-w-[1600px] mx-auto border border-neutral-800 bg-neutral-950 p-6"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                  LOADING RUNTIME STATE
+                </div>
+                <h1 className="text-lg font-semibold text-neutral-100 mt-1">
+                  Loading projects and activity…
+                </h1>
+                <p className="text-xs text-neutral-500 mt-1">
+                  The dashboard is waiting for persisted platform state before rendering operational context.
+                </p>
+              </section>
+            ) : activeProject ? (
               <CommandCenterView
                 activeProject={activeProject}
                 allProjects={projects}
