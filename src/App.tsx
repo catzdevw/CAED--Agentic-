@@ -29,10 +29,12 @@ import { EngineeringStackView } from './components/stack/EngineeringStackView';
 import { KnowledgeView } from './components/knowledge/KnowledgeView';
 import { LabView } from './components/lab/LabView';
 import { MemoryView } from './components/memory/MemoryView';
-import { SettingsView } from './components/settings/SettingsView';\nimport { loadActivity, loadProjects } from './lib/api';
+import { SettingsView } from './components/settings/SettingsView';
+import { loadActivity, loadProjects } from './lib/api';
 
 export default function App() {
-  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);\n  const [activityTimeline, setActivityTimeline] = useState(ACTIVITY_TIMELINE);
+  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
+  const [activityTimeline, setActivityTimeline] = useState(ACTIVITY_TIMELINE);
   const [activeProject, setActiveProject] = useState<Project>(INITIAL_PROJECTS[0]); // Talibon Portal
   const [selectedProjectForDetail, setSelectedProjectForDetail] = useState<Project | null>(null);
   const [targetSliceId, setTargetSliceId] = useState<string | undefined>(undefined);

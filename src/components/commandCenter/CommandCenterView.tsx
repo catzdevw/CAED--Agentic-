@@ -1,6 +1,7 @@
 import React from 'react';
 import { Project, ActivityEvent } from '../../types';
-import { StatusBadge } from '../common/StatusBadge';\nimport { verifyRuntime } from '../../lib/api';
+import { StatusBadge } from '../common/StatusBadge';
+import { verifyRuntime } from '../../lib/api';
 import {
   ArrowRight,
   GitBranch,

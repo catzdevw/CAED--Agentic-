@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { HARNESS_LIFECYCLE_STAGES } from '../../data/harnessData';
-import { Play, RotateCcw, CheckCircle2, ShieldAlert, FileCode, Check, AlertCircle } from 'lucide-react';\nimport { runHarnessAudit } from '../../lib/api';
+import { Play, RotateCcw, CheckCircle2, ShieldAlert, FileCode, Check, AlertCircle } from 'lucide-react';
+import { runHarnessAudit } from '../../lib/api';
 
 interface HarnessToolsProps {
   onShowToast: (msg: string) => void;

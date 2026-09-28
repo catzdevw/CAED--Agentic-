@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { LabSubSection, LabExperiment } from '../../types';
 import { LAB_EXPERIMENTS, BENCHMARK_RUNS } from '../../data/labData';
-import { StatusBadge } from '../common/StatusBadge';\nimport { AiRunner } from './AiRunner';
+import { StatusBadge } from '../common/StatusBadge';
+import { AiRunner } from './AiRunner';
 import { FlaskConical, ArrowRight, ShieldAlert, CheckCircle2, FileText, ArrowDown } from 'lucide-react';
 
 interface LabViewProps {
