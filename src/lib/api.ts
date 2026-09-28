@@ -1,4 +1,4 @@
-import type { ActivityEvent, IntegrationStatus, MemoryRecord, Project, PromptTemplate } from '../types';
+import type { ActivityEvent, AiExperimentRun, IntegrationStatus, MemoryRecord, Project, PromptTemplate } from '../types';
 
 export interface PlatformStatus {
   runtime: {
@@ -161,8 +161,11 @@ export const runHarnessAudit = (manifest: string[], diff: string) =>
     body: JSON.stringify({ manifest, diff }),
   });
 
+export const loadAiExperimentRuns = () =>
+  apiFetch<AiExperimentRun[]>('/api/lab/runs');
+
 export const generateAi = (prompt: string, systemInstruction?: string) =>
-  apiFetch<{ model: string; text: string; generatedAt: string }>('/api/ai/generate', {
+  apiFetch<AiExperimentRun>('/api/ai/generate', {
     method: 'POST',
     body: JSON.stringify({ prompt, systemInstruction }),
   });
