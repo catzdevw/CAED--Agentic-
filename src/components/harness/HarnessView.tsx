@@ -39,11 +39,13 @@ export const HarnessView: React.FC<HarnessViewProps> = ({
     <div className="space-y-6 max-w-[1600px] mx-auto w-full pb-12">
       {/* Subsystem Navigation Bar */}
       <div className="border-b border-neutral-800 pb-2">
-        <div className="flex items-center gap-1 overflow-x-auto text-xs font-mono py-1">
+        <div role="tablist" aria-label="Harness sections" className="flex items-center gap-1 overflow-x-auto text-xs font-mono py-1">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={activeSubSection === tab.id}
               onClick={() => onSelectSubSection(tab.id)}
               className={`px-3 py-1.5 whitespace-nowrap transition-colors rounded-none ${
                 activeSubSection === tab.id
