@@ -37,11 +37,14 @@ export const HarnessExplorer: React.FC<HarnessExplorerProps> = ({ onShowToast })
   return (
     <div className="space-y-4 max-w-6xl">
       <div>
-        <h2 className="text-base font-semibold text-neutral-100 font-sans">
-          Harness Artifact & Files Explorer
+        <div className="text-[10px] font-mono uppercase tracking-wider text-amber-400">
+          CURATED_REFERENCE SNAPSHOT
+        </div>
+        <h2 className="text-base font-semibold text-neutral-100 font-sans mt-1">
+          Harness Reference Explorer
         </h2>
         <p className="text-xs text-neutral-400 mt-1">
-          Inspect canonical KIKIAM Harness specifications, constitutional rules, slice templates, and contracts.
+          Inspect bundled reference excerpts for fast learning and navigation. These files are not the live canonical repository; use Harness Health and Export for current GitHub truth.
         </p>
       </div>
 
