@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
-import { AgentSubSection, AgentEntity, PromptTemplate } from '../../types';
-import { AGENTS_LIBRARY, PROMPT_LIBRARY, ROLE_MAPPINGS } from '../../data/agentsData';
-import { StatusBadge } from '../common/StatusBadge';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AgentEntity, AgentSubSection, PromptTemplate } from '../../types';
+import { AGENTS_LIBRARY, ROLE_MAPPINGS } from '../../data/agentsData';
+import { createPrompt, deletePrompt, loadPrompts, updatePrompt } from '../../lib/api';
 import {
   Bot,
-  Copy,
   Check,
+  Copy,
+  Loader2,
+  Pencil,
+  Plus,
+  RefreshCw,
   Search,
-  CheckCircle,
-  XCircle,
-  ShieldAlert,
-  ArrowRight,
-  Terminal,
+  Trash2,
+  X,
 } from 'lucide-react';
 
 interface AgentsViewProps {
@@ -20,48 +21,210 @@ interface AgentsViewProps {
   onShowToast: (msg: string) => void;
 }
 
+type PromptDraft = {
+  title: string;
+  category: PromptTemplate['category'];
+  purpose: string;
+  compatibleAgent: string;
+  prompt: string;
+  tags: string;
+  version: string;
+  relatedWorkflow: string;
+  relatedProject: string;
+  performanceNotes: string;
+  notes: string;
+};
+
+const PROMPT_CATEGORIES: PromptTemplate['category'][] = [
+  'System Prompts',
+  'Harness Loaders',
+  'Architecture',
+  'Implementation',
+  'Debugging',
+  'Review',
+  'Testing',
+  'UI',
+  'Research',
+];
+
+const emptyPromptDraft = (): PromptDraft => ({
+  title: '',
+  category: 'Implementation',
+  purpose: '',
+  compatibleAgent: '',
+  prompt: '',
+  tags: '',
+  version: '1.0.0',
+  relatedWorkflow: '',
+  relatedProject: '',
+  performanceNotes: '',
+  notes: '',
+});
+
 export const AgentsView: React.FC<AgentsViewProps> = ({
   activeSubSection,
   onSelectSubSection,
   onShowToast,
 }) => {
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [promptCategory, setPromptCategory] = useState<string>('All');
-  const [promptSearch, setPromptSearch] = useState<string>('');
   const [selectedAgent, setSelectedAgent] = useState<AgentEntity>(AGENTS_LIBRARY[0]);
+  const [prompts, setPrompts] = useState<PromptTemplate[]>([]);
+  const [promptSearch, setPromptSearch] = useState('');
+  const [promptCategory, setPromptCategory] = useState('All');
+  const [promptLoading, setPromptLoading] = useState(false);
+  const [promptError, setPromptError] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [editingPrompt, setEditingPrompt] = useState<PromptTemplate | null>(null);
+  const [promptModalOpen, setPromptModalOpen] = useState(false);
+  const [promptSaving, setPromptSaving] = useState(false);
+  const [promptDraft, setPromptDraft] = useState<PromptDraft>(emptyPromptDraft());
 
-  const handleCopyPrompt = (prompt: PromptTemplate) => {
-    navigator.clipboard.writeText(prompt.prompt);
-    setCopiedId(prompt.id);
-    onShowToast(`Copied prompt "${prompt.title}" to clipboard`);
-    setTimeout(() => setCopiedId(null), 2000);
+  const refreshPrompts = async () => {
+    setPromptLoading(true);
+    setPromptError('');
+    try {
+      setPrompts(await loadPrompts());
+    } catch (error) {
+      setPromptError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setPromptLoading(false);
+    }
   };
 
-  const filteredPrompts = PROMPT_LIBRARY.filter((p) => {
-    const matchesCat = promptCategory === 'All' || p.category === promptCategory;
-    const matchesSearch =
-      p.title.toLowerCase().includes(promptSearch.toLowerCase()) ||
-      p.purpose.toLowerCase().includes(promptSearch.toLowerCase()) ||
-      p.prompt.toLowerCase().includes(promptSearch.toLowerCase());
-    return matchesCat && matchesSearch;
-  });
+  useEffect(() => {
+    if (activeSubSection === 'prompts') void refreshPrompts();
+  }, [activeSubSection]);
+
+  const filteredPrompts = useMemo(() => {
+    const query = promptSearch.trim().toLowerCase();
+    return prompts.filter((prompt) => {
+      const matchesCategory = promptCategory === 'All' || prompt.category === promptCategory;
+      const haystack = [
+        prompt.title,
+        prompt.purpose,
+        prompt.prompt,
+        prompt.compatibleAgent,
+        ...(prompt.tags || []),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return matchesCategory && (!query || haystack.includes(query));
+    });
+  }, [promptCategory, promptSearch, prompts]);
+
+  const copyPrompt = async (prompt: PromptTemplate) => {
+    await navigator.clipboard.writeText(prompt.prompt);
+    setCopiedId(prompt.id);
+    onShowToast('Prompt copied to clipboard.');
+    window.setTimeout(() => setCopiedId(null), 1600);
+  };
+
+  const openCreatePrompt = () => {
+    setEditingPrompt(null);
+    setPromptDraft(emptyPromptDraft());
+    setPromptModalOpen(true);
+  };
+
+  const openEditPrompt = (prompt: PromptTemplate) => {
+    if (prompt.source === 'SEED') {
+      onShowToast('Curated seed prompts are read-only. Create a user prompt to customize it.');
+      return;
+    }
+    setEditingPrompt(prompt);
+    setPromptDraft({
+      title: prompt.title,
+      category: prompt.category,
+      purpose: prompt.purpose,
+      compatibleAgent: prompt.compatibleAgent,
+      prompt: prompt.prompt,
+      tags: (prompt.tags || []).join(', '),
+      version: prompt.version || '1.0.0',
+      relatedWorkflow: prompt.relatedWorkflow,
+      relatedProject: prompt.relatedProject || '',
+      performanceNotes: prompt.performanceNotes,
+      notes: prompt.notes || '',
+    });
+    setPromptModalOpen(true);
+  };
+
+  const savePrompt = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setPromptSaving(true);
+    try {
+      const payload = {
+        title: promptDraft.title.trim(),
+        category: promptDraft.category,
+        purpose: promptDraft.purpose.trim(),
+        compatibleAgent: promptDraft.compatibleAgent.trim(),
+        prompt: promptDraft.prompt,
+        variables: [],
+        relatedWorkflow: promptDraft.relatedWorkflow.trim(),
+        relatedProject: promptDraft.relatedProject.trim() || undefined,
+        performanceNotes: promptDraft.performanceNotes.trim(),
+        tags: promptDraft.tags
+          .split(',')
+          .map((tag) => tag.trim())
+          .filter(Boolean),
+        version: promptDraft.version.trim() || '1.0.0',
+        notes: promptDraft.notes.trim() || undefined,
+      };
+
+      if (editingPrompt) {
+        const updated = await updatePrompt({ ...editingPrompt, ...payload });
+        setPrompts((current) =>
+          current.map((prompt) => (prompt.id === updated.id ? updated : prompt))
+        );
+        onShowToast('Prompt updated.');
+      } else {
+        const created = await createPrompt(payload);
+        setPrompts((current) => [created, ...current]);
+        onShowToast('Prompt persisted.');
+      }
+
+      setPromptModalOpen(false);
+      setEditingPrompt(null);
+      setPromptDraft(emptyPromptDraft());
+    } catch (error) {
+      onShowToast(
+        'Prompt save failed: ' + (error instanceof Error ? error.message : String(error))
+      );
+    } finally {
+      setPromptSaving(false);
+    }
+  };
+
+  const removePrompt = async (prompt: PromptTemplate) => {
+    if (prompt.source === 'SEED') {
+      onShowToast('Curated seed prompts cannot be deleted.');
+      return;
+    }
+    if (!window.confirm('Delete "' + prompt.title + '" from your Prompt Library?')) return;
+    try {
+      await deletePrompt(prompt.id);
+      setPrompts((current) => current.filter((item) => item.id !== prompt.id));
+      onShowToast('Prompt deleted.');
+    } catch (error) {
+      onShowToast(
+        'Prompt delete failed: ' + (error instanceof Error ? error.message : String(error))
+      );
+    }
+  };
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Sub-Navigation Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-neutral-800 gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-3 border-b border-neutral-800 gap-3">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight text-neutral-100 font-sans">
+          <h1 className="text-lg font-semibold tracking-tight text-neutral-100">
             Agents & AI Systems
           </h1>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Engineering knowledge base, frontier model capabilities, prompt library, and empirical role mappings.
+            Curated model knowledge, persisted personal prompts, and evidence-backed role mappings.
           </p>
         </div>
 
-        <div className="flex items-center border border-neutral-800 bg-neutral-950 p-0.5 text-xs font-mono">
+        <div className="flex items-center overflow-x-auto border border-neutral-800 bg-neutral-950 p-0.5 text-xs font-mono">
           {[
             { id: 'library', label: 'Agent Library' },
+            { id: 'models', label: 'Model Reference' },
             { id: 'prompts', label: 'Prompt Library' },
             { id: 'role-mapping', label: 'Role Mapping' },
           ].map((tab) => (
@@ -69,7 +232,7 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => onSelectSubSection(tab.id as AgentSubSection)}
-              className={`px-3 py-1 transition-colors ${
+              className={`px-3 py-1 whitespace-nowrap transition-colors ${
                 activeSubSection === tab.id
                   ? 'bg-neutral-800 text-white font-medium'
                   : 'text-neutral-400 hover:text-white'
@@ -81,292 +244,480 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
         </div>
       </div>
 
-      {/* SUB-SECTION 1: AGENT LIBRARY */}
-      {activeSubSection === 'library' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Column (5 cols): Agent List */}
-          <div className="lg:col-span-5 space-y-2">
-            <h2 className="text-xs font-mono uppercase tracking-wider text-neutral-400 mb-2">
-              Frontier & Local Agents ({AGENTS_LIBRARY.length})
-            </h2>
-
-            <div className="space-y-2">
-              {AGENTS_LIBRARY.map((agent) => {
-                const isSelected = selectedAgent.id === agent.id;
-                return (
-                  <div
-                    key={agent.id}
-                    onClick={() => setSelectedAgent(agent)}
-                    className={`p-3.5 border cursor-pointer transition-colors ${
-                      isSelected
-                        ? 'border-neutral-600 bg-neutral-900 text-white'
-                        : 'border-neutral-800 bg-neutral-950 text-neutral-300 hover:bg-neutral-900/40'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Bot className="w-4 h-4 text-sky-400" />
-                        <span className="font-semibold text-neutral-100">{agent.name}</span>
-                      </div>
-                      <StatusBadge status={agent.status} size="sm" />
-                    </div>
-                    <div className="text-[11px] font-mono text-neutral-400 mt-1">
-                      {agent.provider} · {agent.model}
-                    </div>
-                    <p className="text-xs text-neutral-400 mt-1.5 line-clamp-2 font-sans">
-                      {agent.primaryUse}
-                    </p>
-                  </div>
-                );
-              })}
+      {(activeSubSection === 'library' || activeSubSection === 'models') && (
+        <div className="space-y-4">
+          <div className="border border-neutral-800 bg-neutral-950 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-wider text-amber-400">
+                CURATED_REFERENCE
+              </div>
+              <h2 className="text-sm font-semibold text-neutral-100 mt-1">
+                Model and agent knowledge is curated, not live provider capability state.
+              </h2>
+              <p className="text-xs text-neutral-400 mt-1 max-w-3xl">
+                Provider availability, context limits, and tool access may change. Runtime availability is
+                established only when a configured server integration successfully executes.
+              </p>
+            </div>
+            <div className="text-[11px] font-mono text-neutral-500 whitespace-nowrap">
+              {AGENTS_LIBRARY.length} curated references
             </div>
           </div>
 
-          {/* Right Column (7 cols): Selected Agent Technical Dossier */}
-          <div className="lg:col-span-7">
-            <div className="border border-neutral-800 bg-neutral-950 p-5 space-y-4 sticky top-20">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-neutral-800 pb-3 gap-2">
-                <div>
-                  <h3 className="text-base font-bold text-neutral-100 font-sans">
-                    {selectedAgent.name}
-                  </h3>
-                  <p className="text-xs font-mono text-neutral-400">
-                    {selectedAgent.provider} · {selectedAgent.model}
-                  </p>
-                </div>
-                <div className="text-right text-[11px] font-mono text-neutral-400">
-                  <span>Last Evaluated: </span>
-                  <span className="text-neutral-200">{selectedAgent.lastEvaluated}</span>
-                </div>
-              </div>
-
-              {/* Primary Use */}
-              <div className="space-y-1">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
-                  Primary Engineering Use
-                </span>
-                <p className="text-xs text-neutral-200 bg-neutral-900/50 p-2.5 border border-neutral-800 leading-relaxed font-sans">
-                  {selectedAgent.primaryUse}
-                </p>
-              </div>
-
-              {/* Technical Specifications */}
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                <div className="p-2.5 border border-neutral-800 bg-neutral-900/40">
-                  <span className="text-[10px] uppercase text-neutral-500 block">Context Window</span>
-                  <span className="text-neutral-200">{selectedAgent.contextCapability}</span>
-                </div>
-                <div className="p-2.5 border border-neutral-800 bg-neutral-900/40">
-                  <span className="text-[10px] uppercase text-neutral-500 block">Tool Access</span>
-                  <span className="text-neutral-200">{selectedAgent.toolAccess}</span>
-                </div>
-              </div>
-
-              {/* Strengths & Weaknesses */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-sans">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 flex items-center gap-1">
-                    <CheckCircle className="w-3 h-3" />
-                    Observed Strengths
-                  </span>
-                  <ul className="space-y-1 text-neutral-300 text-[11px]">
-                    {selectedAgent.strengths.map((s, i) => (
-                      <li key={i}>· {s}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="space-y-1">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-rose-400 flex items-center gap-1">
-                    <XCircle className="w-3 h-3" />
-                    Observed Weaknesses
-                  </span>
-                  <ul className="space-y-1 text-neutral-300 text-[11px]">
-                    {selectedAgent.weaknesses.map((w, i) => (
-                      <li key={i}>· {w}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {/* Known Failure Patterns */}
-              <div className="p-3 border border-rose-900/40 bg-rose-950/20 space-y-1">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-rose-400 flex items-center gap-1">
-                  <ShieldAlert className="w-3 h-3" />
-                  Known Failure Patterns & Guardrails
-                </span>
-                <ul className="space-y-0.5 text-xs text-rose-300/90 font-mono text-[11px]">
-                  {selectedAgent.knownFailurePatterns.map((f, i) => (
-                    <li key={i}>! {f}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Recommended Roles */}
-              <div className="pt-2 border-t border-neutral-900 flex items-center justify-between text-xs font-mono text-neutral-400">
-                <span>Recommended Roles:</span>
-                <span className="text-neutral-200">{selectedAgent.recommendedRoles.join(', ')}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* SUB-SECTION 2: PROMPT LIBRARY */}
-      {activeSubSection === 'prompts' && (
-        <div className="space-y-5">
-          {/* Filter & Search Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={promptSearch}
-                onChange={(e) => setPromptSearch(e.target.value)}
-                placeholder="Search prompt templates..."
-                className="bg-neutral-900 border border-neutral-800 text-neutral-200 pl-8 pr-3 py-1.5 text-xs rounded-none focus:outline-none focus:border-neutral-600 font-sans w-64"
-              />
-            </div>
-
-            {/* Category tabs */}
-            <div className="flex flex-wrap gap-1 text-[11px] font-mono">
-              {['All', 'Harness Loaders', 'Review', 'UI', 'Debugging'].map((cat) => (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-4 border border-neutral-800 bg-neutral-950 divide-y divide-neutral-800">
+              {AGENTS_LIBRARY.map((agent) => (
                 <button
-                  key={cat}
+                  key={agent.id}
                   type="button"
-                  onClick={() => setPromptCategory(cat)}
-                  className={`px-2.5 py-1 transition-colors ${
-                    promptCategory === cat
-                      ? 'bg-neutral-800 text-white font-medium'
-                      : 'text-neutral-400 hover:text-white'
+                  onClick={() => setSelectedAgent(agent)}
+                  className={`w-full text-left p-3 transition-colors ${
+                    selectedAgent.id === agent.id ? 'bg-neutral-900' : 'hover:bg-neutral-900/50'
                   }`}
                 >
-                  {cat}
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-semibold text-neutral-100">{agent.name}</span>
+                    <span className="font-mono text-[9px] text-neutral-500">{agent.status}</span>
+                  </div>
+                  <div className="text-[10px] font-mono text-neutral-500 mt-1">
+                    {agent.provider} · evaluated {agent.lastEvaluated}
+                  </div>
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Prompts Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredPrompts.map((p) => (
-              <div
-                key={p.id}
-                className="border border-neutral-800 bg-neutral-950 p-4 space-y-3 flex flex-col justify-between"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between border-b border-neutral-800 pb-2">
-                    <span className="text-[10px] font-mono uppercase text-neutral-500">
-                      {p.category}
-                    </span>
-                    <span className="text-[10px] font-mono text-neutral-400">
-                      Target: {p.compatibleAgent.split('/')[0].trim()}
-                    </span>
-                  </div>
-
-                  <h3 className="text-sm font-semibold text-neutral-100 font-sans">
-                    {p.title}
-                  </h3>
-
-                  <p className="text-xs text-neutral-400 font-sans">
-                    {p.purpose}
-                  </p>
-
-                  {/* Prompt Text Preview Box */}
-                  <div className="relative mt-2">
-                    <pre className="p-3 bg-neutral-900/70 border border-neutral-800 text-[11px] font-mono text-neutral-300 max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed">
-                      {p.prompt}
-                    </pre>
-                  </div>
-
-                  {/* Variables */}
-                  <div className="flex flex-wrap items-center gap-1 pt-1 text-[10px] font-mono text-neutral-400">
-                    <span>Variables:</span>
-                    {p.variables.map((v) => (
-                      <span key={v} className="bg-neutral-900 border border-neutral-800 px-1 py-0.5 text-neutral-300">
-                        {v}
-                      </span>
-                    ))}
-                  </div>
+            <article className="lg:col-span-8 border border-neutral-800 bg-neutral-950 p-5 space-y-5">
+              <header className="pb-3 border-b border-neutral-800">
+                <div className="flex items-center gap-2">
+                  <Bot className="w-4 h-4 text-neutral-400" />
+                  <h2 className="text-base font-semibold text-neutral-100">{selectedAgent.name}</h2>
                 </div>
+                <div className="text-xs font-mono text-neutral-400 mt-1">
+                  {selectedAgent.provider} · {selectedAgent.model}
+                </div>
+              </header>
 
-                {/* Footer Action */}
-                <div className="pt-3 border-t border-neutral-900 flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-neutral-500 truncate max-w-[200px]">
-                    {p.performanceNotes}
-                  </span>
+              <div>
+                <div className="text-[10px] font-mono uppercase text-neutral-500">Primary Use</div>
+                <p className="text-xs text-neutral-300 mt-1 leading-relaxed">{selectedAgent.primaryUse}</p>
+              </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleCopyPrompt(p)}
-                    className="flex items-center gap-1 px-2.5 py-1 text-xs font-mono text-neutral-300 hover:text-white bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 transition-colors"
-                  >
-                    {copiedId === p.id ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Copy Prompt</span>
-                      </>
-                    )}
-                  </button>
+              <div className="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <div className="text-[10px] font-mono uppercase text-emerald-400">Strengths</div>
+                  <ul className="mt-2 space-y-1 text-xs text-neutral-300">
+                    {selectedAgent.strengths.map((item) => (
+                      <li key={item}>— {item}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <div className="text-[10px] font-mono uppercase text-amber-400">Known Limits</div>
+                  <ul className="mt-2 space-y-1 text-xs text-neutral-300">
+                    {selectedAgent.weaknesses.map((item) => (
+                      <li key={item}>— {item}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
-            ))}
+
+              <div className="grid sm:grid-cols-2 gap-3 border-t border-neutral-800 pt-4 text-xs">
+                <div>
+                  <span className="font-mono text-[10px] uppercase text-neutral-500">Context Reference</span>
+                  <p className="text-neutral-300 mt-1">{selectedAgent.contextCapability}</p>
+                </div>
+                <div>
+                  <span className="font-mono text-[10px] uppercase text-neutral-500">Tool Access Reference</span>
+                  <p className="text-neutral-300 mt-1">{selectedAgent.toolAccess}</p>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       )}
 
-      {/* SUB-SECTION 3: ROLE MAPPING */}
+      {activeSubSection === 'prompts' && (
+        <div className="space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-400">
+                PERSISTED + CURATED
+              </div>
+              <p className="text-xs text-neutral-400 mt-1">
+                Seed prompts are read-only references. User-created prompts persist in SQLite.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  value={promptSearch}
+                  onChange={(event) => setPromptSearch(event.target.value)}
+                  placeholder="Search prompts, tags, agents…"
+                  className="w-56 bg-neutral-900 border border-neutral-800 text-neutral-200 pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-neutral-600"
+                />
+              </div>
+              <select
+                value={promptCategory}
+                onChange={(event) => setPromptCategory(event.target.value)}
+                className="bg-neutral-900 border border-neutral-800 text-neutral-300 px-2 py-1.5 text-xs font-mono"
+              >
+                <option value="All">All categories</option>
+                {PROMPT_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => void refreshPrompts()}
+                disabled={promptLoading}
+                className="p-2 text-neutral-400 hover:text-white disabled:opacity-50"
+                aria-label="Refresh prompt library"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${promptLoading ? 'animate-spin' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={openCreatePrompt}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-neutral-100 text-neutral-900 text-xs font-mono font-medium hover:bg-white"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                New Prompt
+              </button>
+            </div>
+          </div>
+
+          {promptError && (
+            <div className="border border-rose-900/60 bg-rose-950/20 p-4 text-xs text-rose-300">
+              Prompt Library failed to load: {promptError}
+            </div>
+          )}
+
+          {promptLoading && prompts.length === 0 ? (
+            <div className="border border-neutral-800 bg-neutral-950 p-8 flex items-center gap-2 text-sm text-neutral-400">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Loading Prompt Library…
+            </div>
+          ) : filteredPrompts.length === 0 ? (
+            <div className="border border-neutral-800 bg-neutral-950 p-8 text-center text-xs text-neutral-500">
+              No prompts match the current search and category filter.
+            </div>
+          ) : (
+            <div className="border border-neutral-800 bg-neutral-950 divide-y divide-neutral-800">
+              {filteredPrompts.map((prompt) => (
+                <article key={prompt.id} className="p-4 space-y-3">
+                  <header className="flex flex-col md:flex-row md:items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+                        <span className={prompt.source === 'USER' ? 'text-emerald-400' : 'text-amber-400'}>
+                          {prompt.source || 'SEED'}
+                        </span>
+                        <span className="text-neutral-700">·</span>
+                        <span className="text-neutral-500">{prompt.category}</span>
+                        <span className="text-neutral-700">·</span>
+                        <span className="text-neutral-500">v{prompt.version || '1.0.0'}</span>
+                      </div>
+                      <h2 className="text-sm font-semibold text-neutral-100 mt-1">{prompt.title}</h2>
+                      <p className="text-xs text-neutral-400 mt-1">{prompt.purpose}</p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => void copyPrompt(prompt)}
+                        className="p-2 text-neutral-400 hover:text-white"
+                        aria-label={'Copy ' + prompt.title}
+                      >
+                        {copiedId === prompt.id ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                      {prompt.source === 'USER' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => openEditPrompt(prompt)}
+                            className="p-2 text-neutral-400 hover:text-white"
+                            aria-label={'Edit ' + prompt.title}
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void removePrompt(prompt)}
+                            className="p-2 text-neutral-500 hover:text-rose-300"
+                            aria-label={'Delete ' + prompt.title}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </header>
+
+                  <pre className="max-h-52 overflow-auto whitespace-pre-wrap bg-neutral-900/60 border border-neutral-800 p-3 text-[11px] leading-relaxed text-neutral-300 font-mono">
+                    {prompt.prompt}
+                  </pre>
+
+                  <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-mono text-neutral-500">
+                    <span>Agent: {prompt.compatibleAgent}</span>
+                    {prompt.relatedWorkflow && <span>Workflow: {prompt.relatedWorkflow}</span>}
+                    {(prompt.tags || []).length > 0 && <span>Tags: {(prompt.tags || []).join(', ')}</span>}
+                    <span>Updated: {prompt.lastUpdated}</span>
+                  </footer>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {activeSubSection === 'role-mapping' && (
         <div className="space-y-4">
           <div className="border border-neutral-800 bg-neutral-950 p-4">
-            <h2 className="text-xs font-mono uppercase tracking-wider text-neutral-400">
-              Role-to-Agent Mapping (Empirically Driven)
+            <div className="text-[10px] font-mono uppercase tracking-wider text-amber-400">
+              CURATED_REFERENCE
+            </div>
+            <h2 className="text-sm font-semibold text-neutral-100 mt-1">
+              Evidence-backed role mapping
             </h2>
-            <p className="text-xs text-neutral-400 mt-1 font-sans">
-              Assignments are driven by recorded experimental evidence in the Agentic Lab, not marketing benchmarks.
+            <p className="text-xs text-neutral-400 mt-1">
+              These mappings are maintained reference knowledge, not runtime agent assignments.
             </p>
           </div>
 
           <div className="border border-neutral-800 bg-neutral-950 overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse font-sans">
+            <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-neutral-800 bg-neutral-900/60 font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
-                  <th className="py-2.5 px-4 font-medium">Lifecycle Role</th>
-                  <th className="py-2.5 px-4 font-medium">Selected Agent</th>
-                  <th className="py-2.5 px-4 font-medium hidden md:table-cell">Empirical Evaluation Basis</th>
+                <tr className="border-b border-neutral-800 bg-neutral-900/60 font-mono text-[10px] text-neutral-500 uppercase tracking-wider">
+                  <th className="py-2.5 px-4 font-medium">Role</th>
+                  <th className="py-2.5 px-4 font-medium">Selected Reference</th>
+                  <th className="py-2.5 px-4 font-medium hidden md:table-cell">Evaluation Basis</th>
                   <th className="py-2.5 px-4 font-medium">Confidence</th>
-                  <th className="py-2.5 px-4 font-medium hidden lg:table-cell">Fallback Agent</th>
+                  <th className="py-2.5 px-4 font-medium hidden lg:table-cell">Fallback</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-800/60">
-                {ROLE_MAPPINGS.map((rm) => (
-                  <tr key={rm.role} className="hover:bg-neutral-900/40">
-                    <td className="py-3 px-4 font-semibold text-neutral-100 font-mono">
-                      {rm.role}
+              <tbody className="divide-y divide-neutral-800">
+                {ROLE_MAPPINGS.map((mapping) => (
+                  <tr key={mapping.role}>
+                    <td className="py-3 px-4 font-semibold text-neutral-100">{mapping.role}</td>
+                    <td className="py-3 px-4 font-mono text-sky-400">{mapping.selectedAgent}</td>
+                    <td className="py-3 px-4 hidden md:table-cell text-neutral-300 max-w-lg">
+                      {mapping.evaluationBasis}
                     </td>
-                    <td className="py-3 px-4 font-mono text-sky-400">
-                      {rm.selectedAgent}
-                    </td>
-                    <td className="py-3 px-4 hidden md:table-cell text-neutral-300 text-xs leading-relaxed max-w-sm">
-                      {rm.evaluationBasis}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-xs">
-                      <span className={rm.confidence === 'High' ? 'text-emerald-400' : 'text-amber-400'}>
-                        {rm.confidence}
-                      </span>
-                    </td>
+                    <td className="py-3 px-4 font-mono text-neutral-300">{mapping.confidence}</td>
                     <td className="py-3 px-4 hidden lg:table-cell font-mono text-neutral-400">
-                      {rm.fallbackAgent}
+                      {mapping.fallbackAgent}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {promptModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-neutral-950 border border-neutral-700 p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
+              <div>
+                <h3 className="text-sm font-semibold text-neutral-100">
+                  {editingPrompt ? 'Edit User Prompt' : 'Create Personal Prompt'}
+                </h3>
+                <p className="text-[11px] text-neutral-500 mt-1">
+                  User prompts persist in SQLite and remain separate from curated seeds.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPromptModalOpen(false)}
+                className="p-1.5 text-neutral-400 hover:text-white"
+                aria-label="Close prompt form"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={savePrompt} className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs">
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">Title</span>
+                <input
+                  required
+                  value={promptDraft.title}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({ ...current, title: event.target.value }))
+                  }
+                  className="w-full bg-neutral-900 border border-neutral-800 p-2 text-neutral-100"
+                />
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">Category</span>
+                <select
+                  value={promptDraft.category}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({
+                      ...current,
+                      category: event.target.value as PromptTemplate['category'],
+                    }))
+                  }
+                  className="w-full bg-neutral-900 border border-neutral-800 p-2 text-neutral-200"
+                >
+                  {PROMPT_CATEGORIES.map((category) => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">Version</span>
+                <input
+                  required
+                  value={promptDraft.version}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({ ...current, version: event.target.value }))
+                  }
+                  className="w-full bg-neutral-900 border border-neutral-800 p-2 text-neutral-100 font-mono"
+                />
+              </label>
+
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">Purpose</span>
+                <textarea
+                  required
+                  rows={2}
+                  value={promptDraft.purpose}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({ ...current, purpose: event.target.value }))
+                  }
+                  className="w-full bg-neutral-900 border border-neutral-800 p-2 text-neutral-100"
+                />
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">
+                  Intended Agent / Model
+                </span>
+                <input
+                  required
+                  value={promptDraft.compatibleAgent}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({
+                      ...current,
+                      compatibleAgent: event.target.value,
+                    }))
+                  }
+                  className="w-full bg-neutral-900 border border-neutral-800 p-2 text-neutral-100"
+                />
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">Tags</span>
+                <input
+                  value={promptDraft.tags}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({ ...current, tags: event.target.value }))
+                  }
+                  placeholder="debugging, ui, review"
+                  className="w-full bg-neutral-900 border border-neutral-800 p-2 text-neutral-100"
+                />
+              </label>
+
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">Prompt</span>
+                <textarea
+                  required
+                  rows={12}
+                  value={promptDraft.prompt}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({ ...current, prompt: event.target.value }))
+                  }
+                  className="w-full bg-neutral-900 border border-neutral-800 p-3 text-neutral-100 font-mono text-[11px] leading-relaxed"
+                />
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">Workflow</span>
+                <input
+                  value={promptDraft.relatedWorkflow}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({
+                      ...current,
+                      relatedWorkflow: event.target.value,
+                    }))
+                  }
+                  className="w-full bg-neutral-900 border border-neutral-800 p-2 text-neutral-100"
+                />
+              </label>
+
+              <label className="space-y-1">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">Project</span>
+                <input
+                  value={promptDraft.relatedProject}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({
+                      ...current,
+                      relatedProject: event.target.value,
+                    }))
+                  }
+                  className="w-full bg-neutral-900 border border-neutral-800 p-2 text-neutral-100"
+                />
+              </label>
+
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">Notes</span>
+                <textarea
+                  rows={2}
+                  value={promptDraft.notes}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({ ...current, notes: event.target.value }))
+                  }
+                  className="w-full bg-neutral-900 border border-neutral-800 p-2 text-neutral-100"
+                />
+              </label>
+
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-mono text-[10px] uppercase text-neutral-500">
+                  Performance Notes
+                </span>
+                <textarea
+                  rows={2}
+                  value={promptDraft.performanceNotes}
+                  onChange={(event) =>
+                    setPromptDraft((current) => ({
+                      ...current,
+                      performanceNotes: event.target.value,
+                    }))
+                  }
+                  className="w-full bg-neutral-900 border border-neutral-800 p-2 text-neutral-100"
+                />
+              </label>
+
+              <div className="sm:col-span-2 pt-3 border-t border-neutral-800 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPromptModalOpen(false)}
+                  className="px-3 py-1.5 text-neutral-400 hover:text-white font-mono"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={promptSaving}
+                  className="px-4 py-1.5 bg-neutral-100 text-neutral-900 hover:bg-white disabled:opacity-50 font-mono font-medium flex items-center gap-2"
+                >
+                  {promptSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {editingPrompt ? 'Save Changes' : 'Persist Prompt'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
