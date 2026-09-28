@@ -1,0 +1,283 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState } from 'react';
+import {
+  NavigationSection,
+  HarnessSubSection,
+  AgentSubSection,
+  KnowledgeSubSection,
+  LabSubSection,
+  MemorySubSection,
+  Project,
+} from './types';
+import { INITIAL_PROJECTS } from './data/projectsData';
+import { ACTIVITY_TIMELINE } from './data/memoryData';
+import { Sidebar } from './components/shell/Sidebar';
+import { Header } from './components/shell/Header';
+import { CommandPalette } from './components/shell/CommandPalette';
+import { Toast } from './components/common/Toast';
+import { CommandCenterView } from './components/commandCenter/CommandCenterView';
+import { ProjectsListView } from './components/projects/ProjectsListView';
+import { ProjectDetailView } from './components/projects/ProjectDetailView';
+import { HarnessView } from './components/harness/HarnessView';
+import { AgentsView } from './components/agents/AgentsView';
+import { WorkflowsView } from './components/workflows/WorkflowsView';
+import { EngineeringStackView } from './components/stack/EngineeringStackView';
+import { KnowledgeView } from './components/knowledge/KnowledgeView';
+import { LabView } from './components/lab/LabView';
+import { MemoryView } from './components/memory/MemoryView';
+import { SettingsView } from './components/settings/SettingsView';
+
+export default function App() {
+  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
+  const [activeProject, setActiveProject] = useState<Project>(INITIAL_PROJECTS[0]); // Talibon Portal
+  const [selectedProjectForDetail, setSelectedProjectForDetail] = useState<Project | null>(null);
+  const [targetSliceId, setTargetSliceId] = useState<string | undefined>(undefined);
+
+  // Navigation State
+  const [activeSection, setActiveSection] = useState<NavigationSection>('command-center');
+  const [activeHarnessSub, setActiveHarnessSub] = useState<HarnessSubSection>('overview');
+  const [activeAgentSub, setActiveAgentSub] = useState<AgentSubSection>('library');
+  const [activeKnowledgeSub, setActiveKnowledgeSub] = useState<KnowledgeSubSection>('kikademy');
+  const [activeLabSub, setActiveLabSub] = useState<LabSubSection>('experiments');
+  const [activeMemorySub, setActiveMemorySub] = useState<MemorySubSection>('decisions');
+
+  // UI State
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+  };
+
+  const handleSelectSection = (section: NavigationSection) => {
+    setActiveSection(section);
+    if (section !== 'projects') {
+      setSelectedProjectForDetail(null);
+    }
+  };
+
+  const handleOpenProjectDetail = (proj: Project, sliceId?: string) => {
+    setActiveProject(proj);
+    setSelectedProjectForDetail(proj);
+    setTargetSliceId(sliceId);
+    setActiveSection('projects');
+  };
+
+  const handleGlobalNavigate = (section: NavigationSection, sub?: string) => {
+    setActiveSection(section);
+    if (section === 'harness' && sub) {
+      setActiveHarnessSub(sub as HarnessSubSection);
+    }
+    if (section === 'agents' && sub) {
+      setActiveAgentSub(sub as AgentSubSection);
+    }
+    if (section === 'knowledge' && sub) {
+      setActiveKnowledgeSub(sub as KnowledgeSubSection);
+    }
+    if (section === 'lab' && sub) {
+      setActiveLabSub(sub as LabSubSection);
+    }
+    if (section === 'memory' && sub) {
+      setActiveMemorySub(sub as MemorySubSection);
+    }
+    if (section !== 'projects') {
+      setSelectedProjectForDetail(null);
+    }
+  };
+
+  // Compute Breadcrumb Sub-label
+  const getSubSectionLabel = () => {
+    if (activeSection === 'harness') {
+      return activeHarnessSub.toUpperCase();
+    }
+    if (activeSection === 'agents') {
+      return activeAgentSub.toUpperCase();
+    }
+    if (activeSection === 'knowledge') {
+      return activeKnowledgeSub.toUpperCase();
+    }
+    if (activeSection === 'lab') {
+      return activeLabSub.toUpperCase();
+    }
+    if (activeSection === 'memory') {
+      return activeMemorySub.toUpperCase();
+    }
+    return undefined;
+  };
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-neutral-100 flex font-sans">
+      {/* 1. Collapsible Sidebar Navigation */}
+      <Sidebar
+        activeSection={activeSection}
+        onSelectSection={handleSelectSection}
+        activeHarnessSub={activeHarnessSub}
+        onSelectHarnessSub={(sub) => {
+          setActiveSection('harness');
+          setActiveHarnessSub(sub);
+        }}
+        activeAgentSub={activeAgentSub}
+        onSelectAgentSub={(sub) => {
+          setActiveSection('agents');
+          setActiveAgentSub(sub);
+        }}
+        activeKnowledgeSub={activeKnowledgeSub}
+        onSelectKnowledgeSub={(sub) => {
+          setActiveSection('knowledge');
+          setActiveKnowledgeSub(sub);
+        }}
+        activeLabSub={activeLabSub}
+        onSelectLabSub={(sub) => {
+          setActiveSection('lab');
+          setActiveLabSub(sub);
+        }}
+        activeMemorySub={activeMemorySub}
+        onSelectMemorySub={(sub) => {
+          setActiveSection('memory');
+          setActiveMemorySub(sub);
+        }}
+        isMobileOpen={isMobileMenuOpen}
+        onCloseMobile={() => setIsMobileMenuOpen(false)}
+      />
+
+      {/* 2. Main Content Canvas (Offset for desktop sidebar) */}
+      <div className="flex-1 flex flex-col lg:pl-64 min-w-0 min-h-screen">
+        {/* Header */}
+        <Header
+          activeSection={activeSection}
+          activeProject={activeProject}
+          projects={projects}
+          onSelectProject={(proj) => {
+            setActiveProject(proj);
+            showToast(`Switched active context to ${proj.name}`);
+          }}
+          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+          subSectionLabel={getSubSectionLabel()}
+        />
+
+        {/* Viewport Workspace */}
+        <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
+          {activeSection === 'command-center' && (
+            <CommandCenterView
+              activeProject={activeProject}
+              allProjects={projects}
+              activityTimeline={ACTIVITY_TIMELINE}
+              onSelectProject={(proj) => {
+                setActiveProject(proj);
+                showToast(`Switched active project context to ${proj.name}`);
+              }}
+              onNavigateToSlice={(proj, sliceId) => {
+                handleOpenProjectDetail(proj, sliceId);
+              }}
+              onNavigateToHarness={(sub) => {
+                setActiveSection('harness');
+                if (sub) setActiveHarnessSub(sub as HarnessSubSection);
+              }}
+              onNavigateToProjects={() => {
+                setActiveSection('projects');
+                setSelectedProjectForDetail(null);
+              }}
+              onNavigateToLab={(sub) => {
+                setActiveSection('lab');
+                if (sub) setActiveLabSub(sub as LabSubSection);
+              }}
+              onShowToast={showToast}
+            />
+          )}
+
+          {activeSection === 'projects' && (
+            <>
+              {selectedProjectForDetail ? (
+                <ProjectDetailView
+                  project={selectedProjectForDetail}
+                  initialSliceId={targetSliceId}
+                  onBack={() => {
+                    setSelectedProjectForDetail(null);
+                    setTargetSliceId(undefined);
+                  }}
+                  onShowToast={showToast}
+                />
+              ) : (
+                <ProjectsListView
+                  projects={projects}
+                  onSelectProject={(p) => {
+                    setSelectedProjectForDetail(p);
+                    setActiveProject(p);
+                  }}
+                />
+              )}
+            </>
+          )}
+
+          {activeSection === 'harness' && (
+            <HarnessView
+              activeSubSection={activeHarnessSub}
+              onSelectSubSection={setActiveHarnessSub}
+              onShowToast={showToast}
+            />
+          )}
+
+          {activeSection === 'agents' && (
+            <AgentsView
+              activeSubSection={activeAgentSub}
+              onSelectSubSection={setActiveAgentSub}
+              onShowToast={showToast}
+            />
+          )}
+
+          {activeSection === 'workflows' && <WorkflowsView />}
+
+          {activeSection === 'stack' && <EngineeringStackView />}
+
+          {activeSection === 'knowledge' && (
+            <KnowledgeView
+              activeSubSection={activeKnowledgeSub}
+              onSelectSubSection={setActiveKnowledgeSub}
+              onShowToast={showToast}
+            />
+          )}
+
+          {activeSection === 'lab' && (
+            <LabView
+              activeSubSection={activeLabSub}
+              onSelectSubSection={setActiveLabSub}
+              onShowToast={showToast}
+            />
+          )}
+
+          {activeSection === 'memory' && (
+            <MemoryView
+              activeSubSection={activeMemorySub}
+              onSelectSubSection={setActiveMemorySub}
+              onShowToast={showToast}
+            />
+          )}
+
+          {activeSection === 'settings' && <SettingsView onShowToast={showToast} />}
+        </main>
+      </div>
+
+      {/* 3. Global Command Palette (⌘K) */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        projects={projects}
+        onNavigate={handleGlobalNavigate}
+        onSelectProject={(proj) => {
+          setActiveProject(proj);
+          setSelectedProjectForDetail(proj);
+          setActiveSection('projects');
+        }}
+      />
+
+      {/* 4. Action Feedback Toast */}
+      <Toast message={toastMessage} onClose={() => setToastMessage(null)} />
+    </div>
+  );
+}
