@@ -102,6 +102,9 @@ export interface Project {
   lastModified: string;
   phases: Phase[];
   architectureSummary: string;
+  verificationState?: 'UNKNOWN' | 'PASS' | 'WARN' | 'FAIL';
+  externalLinks?: Array<{ label: string; url: string }>;
+  archivedAt?: string;
 }
 
 export interface HarnessFile {
@@ -141,6 +144,12 @@ export interface PromptTemplate {
   relatedProject?: string;
   lastUpdated: string;
   performanceNotes: string;
+  tags?: string[];
+  version?: string;
+  notes?: string;
+  source?: 'SEED' | 'USER';
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface RoleMapping {
@@ -298,16 +307,21 @@ export interface MemoryRecord {
   harnessVersion?: string;
   date: string;
   relatedEntities: string[];
+  preventativeInvariant?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ActivityEvent {
   id: string;
   timestamp: string;
-  type: 'HARNESS_UPDATE' | 'SLICE_COMPLETED' | 'PR_CREATED' | 'RUNTIME_VERIFIED' | 'EXPERIMENT_COMPLETED' | 'LESSON_RECORDED' | 'DECISION_LOGGED';
+  type: string;
   project: string;
+  subject?: string;
   description: string;
   evidence: string;
   actor: string;
+  metadata?: Record<string, unknown>;
   isSampleData: boolean;
 }
 
