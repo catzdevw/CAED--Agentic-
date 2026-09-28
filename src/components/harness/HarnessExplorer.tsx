@@ -89,10 +89,12 @@ export const HarnessExplorer: React.FC<HarnessExplorerProps> = ({ onShowToast })
             {filtered.map((file) => {
               const isSelected = selectedFile.path === file.path;
               return (
-                <div
+                <button
                   key={file.path}
+                  type="button"
                   onClick={() => setSelectedFile(file)}
-                  className={`p-3 text-xs cursor-pointer transition-colors ${
+                  aria-pressed={isSelected}
+                  className={`w-full text-left p-3 text-xs transition-colors ${
                     isSelected
                       ? 'bg-neutral-900 text-white'
                       : 'hover:bg-neutral-900/40 text-neutral-300'
@@ -108,7 +110,7 @@ export const HarnessExplorer: React.FC<HarnessExplorerProps> = ({ onShowToast })
                   </div>
                   <p className="font-medium text-neutral-200 mt-1 line-clamp-1">{file.title}</p>
                   <p className="text-[11px] text-neutral-500 line-clamp-1 mt-0.5">{file.description}</p>
-                </div>
+                </button>
               );
             })}
           </div>
