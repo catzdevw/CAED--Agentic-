@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   NavigationSection,
   HarnessSubSection,
@@ -38,6 +38,7 @@ interface SidebarProps {
   activeMemorySub: MemorySubSection;
   onSelectMemorySub: (sub: MemorySubSection) => void;
   isMobileOpen: boolean;
+  projectCount: number;
   onCloseMobile: () => void;
 }
 
@@ -55,6 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeMemorySub,
   onSelectMemorySub,
   isMobileOpen,
+  projectCount,
   onCloseMobile,
 }) => {
   // Collapsible accordion state for hierarchical items
@@ -63,6 +65,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [knowledgeOpen, setKnowledgeOpen] = useState(false);
   const [labOpen, setLabOpen] = useState(false);
   const [memoryOpen, setMemoryOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [isMobileOpen, onCloseMobile]);
 
   const handleNavClick = (section: NavigationSection) => {
     onSelectSection(section);
@@ -87,6 +98,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Container */}
       <aside
+        aria-label="Primary navigation"
+        aria-hidden={!isMobileOpen ? undefined : false}
         className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-neutral-950 border-r border-neutral-800 flex flex-col transition-transform duration-200 lg:translate-x-0 ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
@@ -141,7 +154,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <FolderGit2 className="w-4 h-4 text-neutral-400 shrink-0" />
               <span className="truncate">Projects</span>
             </div>
-            <span className="font-mono text-[10px] text-neutral-400">4</span>
+            <span className="font-mono text-[10px] text-neutral-400">{projectCount}</span>
           </button>
 
           {/* Harness Section (Hierarchical Group) */}
@@ -167,6 +180,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 className="p-1 hover:text-white"
                 aria-label="Toggle Harness menu"
+                aria-expanded={harnessOpen}
               >
                 {harnessOpen ? (
                   <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
@@ -232,6 +246,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 className="p-1 hover:text-white"
                 aria-label="Toggle Agents menu"
+                aria-expanded={agentsOpen}
               >
                 {agentsOpen ? (
                   <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
@@ -318,6 +333,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 className="p-1 hover:text-white"
                 aria-label="Toggle Knowledge menu"
+                aria-expanded={knowledgeOpen}
               >
                 {knowledgeOpen ? (
                   <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
@@ -377,6 +393,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 className="p-1 hover:text-white"
                 aria-label="Toggle Lab menu"
+                aria-expanded={labOpen}
               >
                 {labOpen ? (
                   <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
@@ -436,6 +453,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }}
                 className="p-1 hover:text-white"
                 aria-label="Toggle Memory menu"
+                aria-expanded={memoryOpen}
               >
                 {memoryOpen ? (
                   <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
