@@ -7,6 +7,8 @@ import {
   loadMemory,
   updateMemory,
 } from '../../lib/api';
+import { ModalDialog } from '../common/ModalDialog';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 import {
   CheckCircle2,
   Loader2,
@@ -63,6 +65,10 @@ export const MemoryView: React.FC<MemoryViewProps> = ({
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<MemoryRecord | null>(null);
+  const [formError, setFormError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editing, setEditing] = useState<MemoryRecord | null>(null);
   const [draft, setDraft] = useState<MemoryDraft>(emptyDraft());
@@ -98,12 +104,14 @@ export const MemoryView: React.FC<MemoryViewProps> = ({
   );
 
   const openCreate = () => {
+    setFormError('');
     setEditing(null);
     setDraft(emptyDraft());
     setIsModalOpen(true);
   };
 
   const openEdit = (record: MemoryRecord) => {
+    setFormError('');
     setEditing(record);
     setDraft({
       type: record.type === 'DECISION' || record.type === 'INCIDENT' ? record.type : 'LESSON',
@@ -125,6 +133,7 @@ export const MemoryView: React.FC<MemoryViewProps> = ({
   const saveRecord = async (event: React.FormEvent) => {
     event.preventDefault();
     setSaving(true);
+    setFormError('');
     try {
       const payload = {
         type: draft.type,
@@ -161,25 +170,30 @@ export const MemoryView: React.FC<MemoryViewProps> = ({
       setEditing(null);
       setDraft(emptyDraft());
     } catch (error) {
-      onShowToast(
-        'Memory save failed: ' + (error instanceof Error ? error.message : String(error))
+      setFormError(
+        'Memory save failed. ' + (error instanceof Error ? error.message : String(error))
       );
     } finally {
       setSaving(false);
     }
   };
 
-  const removeRecord = async (record: MemoryRecord) => {
-    if (!window.confirm('Delete "' + record.title + '" from Engineering Memory?')) return;
+  const removeRecord = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setActionError('');
     try {
-      await deleteMemory(record.id);
-      setRecords((current) => current.filter((item) => item.id !== record.id));
+      await deleteMemory(deleteTarget.id);
+      setRecords((current) => current.filter((item) => item.id !== deleteTarget.id));
       setTimeline(await loadActivity());
       onShowToast('Engineering memory deleted.');
+      setDeleteTarget(null);
     } catch (error) {
-      onShowToast(
-        'Memory delete failed: ' + (error instanceof Error ? error.message : String(error))
+      setActionError(
+        'Memory delete failed. ' + (error instanceof Error ? error.message : String(error))
       );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -308,7 +322,7 @@ export const MemoryView: React.FC<MemoryViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => void removeRecord(record)}
+                    onClick={() => setDeleteTarget(record)}
                     className="p-2 text-neutral-500 hover:text-rose-300"
                     aria-label={'Delete ' + record.title}
                   >
@@ -358,15 +372,22 @@ export const MemoryView: React.FC<MemoryViewProps> = ({
         </div>
       )}
 
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-neutral-950 border border-neutral-700 p-6">
+      <ModalDialog
+        open={isModalOpen}
+        onClose={() => {
+          if (!saving) setIsModalOpen(false);
+        }}
+        labelledBy="memory-form-title"
+        describedBy="memory-form-description"
+        className="max-w-2xl"
+      >
+        <div className="p-5 sm:p-6">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
               <div>
-                <h3 className="text-sm font-semibold text-neutral-100">
+                <h3 id="memory-form-title" className="text-sm font-semibold text-neutral-100">
                   {editing ? 'Edit Engineering Memory' : 'Record Engineering Memory'}
                 </h3>
-                <p className="text-[11px] text-neutral-500 mt-1">
+                <p id="memory-form-description" className="text-[11px] text-neutral-500 mt-1">
                   Saved through the platform API and persisted in SQLite.
                 </p>
               </div>
@@ -381,6 +402,11 @@ export const MemoryView: React.FC<MemoryViewProps> = ({
             </div>
 
             <form onSubmit={saveRecord} className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs">
+              {formError && (
+                <div role="alert" className="sm:col-span-2 border border-rose-900/60 bg-rose-950/20 p-3 text-rose-200">
+                  {formError}
+                </div>
+              )}
               <label className="space-y-1">
                 <span className="font-mono text-[10px] uppercase text-neutral-500">Type</span>
                 <select
@@ -530,8 +556,24 @@ export const MemoryView: React.FC<MemoryViewProps> = ({
               </div>
             </form>
           </div>
-        </div>
-      )}
+      </ModalDialog>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete engineering memory"
+        description={
+          deleteTarget
+            ? '"' + deleteTarget.title + '" will be permanently removed from Engineering Memory. The deletion event remains in the audit trail.'
+            : ''
+        }
+        confirmLabel="Delete Record"
+        destructive
+        busy={deleting}
+        onConfirm={() => void removeRecord()}
+        onCancel={() => {
+          if (!deleting) setDeleteTarget(null);
+        }}
+      />
     </div>
   );
 };
