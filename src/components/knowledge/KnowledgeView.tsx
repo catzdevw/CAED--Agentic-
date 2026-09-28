@@ -43,7 +43,7 @@ export const KnowledgeView: React.FC<KnowledgeViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center border border-neutral-800 bg-neutral-950 p-0.5 text-xs font-mono">
+        <div role="tablist" aria-label="Knowledge sections" className="flex items-center border border-neutral-800 bg-neutral-950 p-0.5 text-xs font-mono overflow-x-auto max-w-full">
           {[
             { id: 'kikademy', label: 'Kikademy' },
             { id: 'notes', label: 'Notes' },
@@ -53,6 +53,8 @@ export const KnowledgeView: React.FC<KnowledgeViewProps> = ({
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={activeSubSection === tab.id}
               onClick={() => onSelectSubSection(tab.id as KnowledgeSubSection)}
               className={`px-3 py-1 transition-colors ${
                 activeSubSection === tab.id
@@ -244,6 +246,7 @@ export const KnowledgeView: React.FC<KnowledgeViewProps> = ({
                 value={resourceSearch}
                 onChange={(e) => setResourceSearch(e.target.value)}
                 placeholder="Filter resources, topics..."
+                aria-label="Search engineering resources"
                 className="bg-neutral-900 border border-neutral-800 text-neutral-200 pl-8 pr-3 py-1.5 text-xs rounded-none focus:outline-none focus:border-neutral-600 font-sans w-64"
               />
             </div>
