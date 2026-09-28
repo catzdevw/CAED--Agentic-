@@ -34,7 +34,7 @@ export const LabView: React.FC<LabViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center border border-neutral-800 bg-neutral-950 p-0.5 text-xs font-mono">
+        <div role="tablist" aria-label="Agentic Lab sections" className="flex items-center border border-neutral-800 bg-neutral-950 p-0.5 text-xs font-mono overflow-x-auto max-w-full">
           {[
             { id: 'experiments', label: 'Experiments' },
             { id: 'evaluations', label: 'Evaluations' },
@@ -44,6 +44,8 @@ export const LabView: React.FC<LabViewProps> = ({
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={activeSubSection === tab.id}
               onClick={() => onSelectSubSection(tab.id as LabSubSection)}
               className={`px-3 py-1 transition-colors ${
                 activeSubSection === tab.id
