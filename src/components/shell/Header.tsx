@@ -115,10 +115,9 @@ export const Header: React.FC<HeaderProps> = ({
           </kbd>
         </button>
 
-        {/* Quick Harness indicator */}
-        <div className="hidden xl:flex items-center gap-1 text-[11px] font-mono text-neutral-400 pl-2 border-l border-neutral-800">
-          <Terminal className="w-3 h-3 text-neutral-400" />
-          <span>v2.4.0</span>
+        <div className="hidden xl:flex items-center gap-1 text-[11px] font-mono text-neutral-500 pl-2 border-l border-neutral-800">
+          <Terminal className="w-3 h-3 text-neutral-500" />
+          <span>Harness status in live Health view</span>
         </div>
       </div>
     </header>
