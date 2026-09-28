@@ -358,6 +358,29 @@ export interface ActivityEvent {
   isSampleData: boolean;
 }
 
+export interface EngineeringSettings {
+  practitionerName: string;
+  role: string;
+  governingHarness: string;
+  defaultImplementer: string;
+  defaultArchitect: string;
+  defaultIndependentReviewer: string;
+  defaultResearchAgent: string;
+  enforceScopeGate: boolean;
+  requireEvidenceArtifacts: boolean;
+  themeMode: string;
+  tabularFiguresOnly: boolean;
+  commandPaletteShortcut: string;
+}
+
+export interface ProjectSyncResult {
+  projectId: string;
+  project: string;
+  repository: string;
+  status: 'SYNCED' | 'SKIPPED' | 'FAILED';
+  detail: string;
+}
+
 export interface IntegrationStatus {
   id: string;
   name: string;
