@@ -10,11 +10,14 @@ export const WorkflowsView: React.FC = () => {
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Header */}
       <div className="border-b border-neutral-800 pb-3">
+        <div className="text-[10px] font-mono uppercase tracking-wider text-amber-400 mb-1">
+          CURATED_REFERENCE · READ ONLY
+        </div>
         <h1 className="text-lg font-semibold tracking-tight text-neutral-100 font-sans">
           Engineering Workflows Library
         </h1>
         <p className="text-xs text-neutral-400 mt-0.5">
-          Deterministic, reproducible engineering operational procedures from problem ingestion to post-mortem learning.
+          Structured operating procedures and recovery guidance. These workflows are reference doctrine, not live execution progress.
         </p>
       </div>
 
