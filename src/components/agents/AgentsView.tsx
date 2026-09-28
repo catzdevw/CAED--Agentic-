@@ -210,7 +210,7 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <div className="space-y-6 max-w-[1600px] mx-auto w-full pb-12">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-3 border-b border-neutral-800 gap-3">
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-neutral-100">
