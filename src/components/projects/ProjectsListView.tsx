@@ -237,11 +237,16 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
                 return (
                   <tr
                     key={project.id}
-                    onClick={() => onSelectProject(project)}
-                    className="hover:bg-neutral-900/50 cursor-pointer transition-colors group"
+                    className="hover:bg-neutral-900/50 transition-colors group"
                   >
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-neutral-100">{project.name}</div>
+                      <button
+                        type="button"
+                        onClick={() => onSelectProject(project)}
+                        className="font-semibold text-neutral-100 hover:text-white text-left"
+                      >
+                        {project.name}
+                      </button>
                       <div className="text-[11px] text-neutral-500 line-clamp-1 max-w-sm mt-0.5">
                         {project.description || 'No description recorded.'}
                       </div>
