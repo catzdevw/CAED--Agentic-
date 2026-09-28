@@ -12,9 +12,8 @@ import {
   LabSubSection,
   MemorySubSection,
   Project,
+  ActivityEvent,
 } from './types';
-import { INITIAL_PROJECTS } from './data/projectsData';
-import { ACTIVITY_TIMELINE } from './data/memoryData';
 import { Sidebar } from './components/shell/Sidebar';
 import { Header } from './components/shell/Header';
 import { CommandPalette } from './components/shell/CommandPalette';
@@ -33,9 +32,10 @@ import { SettingsView } from './components/settings/SettingsView';
 import { loadActivity, loadProjects } from './lib/api';
 
 export default function App() {
-  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
-  const [activityTimeline, setActivityTimeline] = useState(ACTIVITY_TIMELINE);
-  const [activeProject, setActiveProject] = useState<Project>(INITIAL_PROJECTS[0]); // Talibon Portal
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [activityTimeline, setActivityTimeline] = useState<ActivityEvent[]>([]);
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [runtimeStateError, setRuntimeStateError] = useState('');
   const [selectedProjectForDetail, setSelectedProjectForDetail] = useState<Project | null>(null);
   const [targetSliceId, setTargetSliceId] = useState<string | undefined>(undefined);
 
@@ -63,17 +63,32 @@ export default function App() {
 
       if (!mounted) return;
 
-      if (projectResult.status === 'fulfilled' && projectResult.value.length > 0) {
+      if (projectResult.status === 'fulfilled') {
         setProjects(projectResult.value);
         setActiveProject((current) =>
-          projectResult.value.find((project) => project.id === current.id) ||
-          projectResult.value[0]
+          (current
+            ? projectResult.value.find((project) => project.id === current.id)
+            : undefined) ||
+          projectResult.value[0] ||
+          null
         );
       }
 
       if (activityResult.status === 'fulfilled') {
         setActivityTimeline(activityResult.value);
       }
+
+      const failures = [projectResult, activityResult]
+        .filter((result) => result.status === 'rejected')
+        .map((result) =>
+          result.status === 'rejected'
+            ? result.reason instanceof Error
+              ? result.reason.message
+              : String(result.reason)
+            : ''
+        )
+        .filter(Boolean);
+      setRuntimeStateError(failures.join(' · '));
     };
 
     void refreshRuntimeState();
@@ -198,42 +213,69 @@ export default function App() {
 
         {/* Viewport Workspace */}
         <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
-          {activeSection === 'command-center' && (
-            <CommandCenterView
-              activeProject={activeProject}
-              allProjects={projects}
-              activityTimeline={activityTimeline}
-              onSelectProject={(proj) => {
-                setActiveProject(proj);
-                showToast(`Switched active project context to ${proj.name}`);
-              }}
-              onNavigateToSlice={(proj, sliceId) => {
-                handleOpenProjectDetail(proj, sliceId);
-              }}
-              onNavigateToHarness={(sub) => {
-                setActiveSection('harness');
-                if (sub) setActiveHarnessSub(sub as HarnessSubSection);
-              }}
-              onNavigateToProjects={() => {
-                setActiveSection('projects');
-                setSelectedProjectForDetail(null);
-              }}
-              onNavigateToLab={(sub) => {
-                setActiveSection('lab');
-                if (sub) setActiveLabSub(sub as LabSubSection);
-              }}
-              onProjectsSynchronized={(syncedProjects) => {
-                setProjects(syncedProjects);
-                setActiveProject((current) =>
-                  syncedProjects.find((project) => project.id === current.id) ||
-                  syncedProjects[0] ||
-                  current
-                );
-                setActivityTimeline((current) => current);
-              }}
-              onShowToast={showToast}
-            />
-          )}
+          {activeSection === 'command-center' &&
+            (activeProject ? (
+              <CommandCenterView
+                activeProject={activeProject}
+                allProjects={projects}
+                activityTimeline={activityTimeline}
+                onSelectProject={(proj) => {
+                  setActiveProject(proj);
+                  showToast(`Switched active project context to ${proj.name}`);
+                }}
+                onNavigateToSlice={(proj, sliceId) => {
+                  handleOpenProjectDetail(proj, sliceId);
+                }}
+                onNavigateToHarness={(sub) => {
+                  setActiveSection('harness');
+                  if (sub) setActiveHarnessSub(sub as HarnessSubSection);
+                }}
+                onNavigateToProjects={() => {
+                  setActiveSection('projects');
+                  setSelectedProjectForDetail(null);
+                }}
+                onNavigateToLab={(sub) => {
+                  setActiveSection('lab');
+                  if (sub) setActiveLabSub(sub as LabSubSection);
+                }}
+                onProjectsSynchronized={(syncedProjects) => {
+                  setProjects(syncedProjects);
+                  setActiveProject((current) =>
+                    (current
+                      ? syncedProjects.find((project) => project.id === current.id)
+                      : undefined) ||
+                    syncedProjects[0] ||
+                    null
+                  );
+                }}
+                onShowToast={showToast}
+              />
+            ) : (
+              <section className="max-w-4xl mx-auto border border-neutral-800 bg-neutral-950 p-8">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                  PERSISTED PROJECT REGISTRY
+                </div>
+                <h1 className="text-lg font-semibold text-neutral-100 mt-1">
+                  {runtimeStateError ? 'Project state unavailable' : 'No projects registered yet'}
+                </h1>
+                <p className="text-xs text-neutral-400 mt-2 max-w-2xl leading-relaxed">
+                  {runtimeStateError
+                    ? 'The dashboard will not substitute bundled sample projects when the API cannot provide project state. ' +
+                      runtimeStateError
+                    : 'Create your first project in the Project Registry. The dashboard intentionally starts empty instead of treating prototype seed data as live state.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveSection('projects');
+                    setSelectedProjectForDetail(null);
+                  }}
+                  className="mt-4 px-3 py-1.5 bg-neutral-100 text-neutral-900 text-xs font-mono font-medium hover:bg-white"
+                >
+                  Open Project Registry
+                </button>
+              </section>
+            ))}
 
           {activeSection === 'projects' && (
             <>
@@ -263,7 +305,7 @@ export default function App() {
                       current.map((item) => (item.id === project.id ? project : item))
                     );
                     setActiveProject((current) =>
-                      current.id === project.id ? project : current
+                      current?.id === project.id ? project : current
                     );
                     setSelectedProjectForDetail((current) =>
                       current?.id === project.id ? project : current
@@ -274,7 +316,7 @@ export default function App() {
                       current.map((item) => (item.id === project.id ? project : item))
                     );
                     setActiveProject((current) =>
-                      current.id === project.id ? project : current
+                      current?.id === project.id ? project : current
                     );
                   }}
                   onShowToast={showToast}
