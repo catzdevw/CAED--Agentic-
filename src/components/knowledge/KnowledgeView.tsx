@@ -32,11 +32,14 @@ export const KnowledgeView: React.FC<KnowledgeViewProps> = ({
       {/* Sub-Navigation Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-neutral-800 gap-3">
         <div>
+          <div className="text-[10px] font-mono uppercase tracking-wider text-amber-400 mb-1">
+            CURATED_REFERENCE
+          </div>
           <h1 className="text-lg font-semibold tracking-tight text-neutral-100 font-sans">
             Knowledge & Kikademy
           </h1>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Personal engineering academy, learning pathways, verified engineering notes, and external literature.
+            Curated learning pathways, notes, resources, and research questions. This content does not auto-update from runtime systems.
           </p>
         </div>
 
@@ -199,7 +202,7 @@ export const KnowledgeView: React.FC<KnowledgeViewProps> = ({
               Personal Engineering Notes
             </h2>
             <p className="text-xs text-neutral-400 mt-1 font-sans">
-              Tactical engineering memos and design axioms recorded during daily development.
+              Curated engineering memos and design axioms. Treat these as maintained reference notes, not live measurements.
             </p>
           </div>
 
