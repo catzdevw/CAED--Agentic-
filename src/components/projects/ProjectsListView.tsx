@@ -62,8 +62,10 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
   const [archiving, setArchiving] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<Project | null>(null);
   const [formError, setFormError] = useState('');
+  const [closeWarning, setCloseWarning] = useState('');
   const [actionError, setActionError] = useState('');
   const [draft, setDraft] = useState<ProjectDraft>(emptyDraft());
+  const [initialDraft, setInitialDraft] = useState<ProjectDraft>(emptyDraft());
 
   const filtered = useMemo(
     () =>
@@ -81,16 +83,17 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
   );
 
   const openCreate = () => {
+    const next = emptyDraft();
     setFormError('');
+    setCloseWarning('');
     setEditing(null);
-    setDraft(emptyDraft());
+    setDraft(next);
+    setInitialDraft(next);
     setModalOpen(true);
   };
 
   const openEdit = (project: Project) => {
-    setFormError('');
-    setEditing(project);
-    setDraft({
+    const next: ProjectDraft = {
       name: project.name,
       description: project.description,
       status: project.status,
@@ -99,8 +102,33 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
       stack: project.stack.join(', '),
       architectureSummary: project.architectureSummary,
       blockers: project.blockers.join('\n'),
-    });
+    };
+    setFormError('');
+    setCloseWarning('');
+    setEditing(project);
+    setDraft(next);
+    setInitialDraft(next);
     setModalOpen(true);
+  };
+
+  const isFormDirty = JSON.stringify(draft) !== JSON.stringify(initialDraft);
+
+  const requestFormClose = () => {
+    if (saving) return;
+    if (isFormDirty) {
+      setCloseWarning('Unsaved changes remain. Save them or use Discard Changes to close.');
+      return;
+    }
+    setCloseWarning('');
+    setModalOpen(false);
+  };
+
+  const discardAndClose = () => {
+    if (saving) return;
+    setCloseWarning('');
+    setFormError('');
+    setModalOpen(false);
+    setEditing(null);
   };
 
   const save = async (event: React.FormEvent) => {
@@ -368,9 +396,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
 
       <ModalDialog
         open={modalOpen}
-        onClose={() => {
-          if (!saving) setModalOpen(false);
-        }}
+        onClose={requestFormClose}
         labelledBy="project-form-title"
         describedBy="project-form-description"
         className="max-w-2xl"
@@ -387,7 +413,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
+                onClick={requestFormClose}
                 className="p-1.5 text-neutral-400 hover:text-white"
                 aria-label="Close project form"
               >
@@ -396,6 +422,11 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
             </div>
 
             <form onSubmit={save} className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs">
+              {closeWarning && (
+                <div role="status" className="sm:col-span-2 border border-amber-900/60 bg-amber-950/20 p-3 text-amber-200">
+                  {closeWarning}
+                </div>
+              )}
               {formError && (
                 <div role="alert" className="sm:col-span-2 border border-rose-900/60 bg-rose-950/20 p-3 text-rose-200">
                   {formError}
@@ -522,10 +553,10 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
               <div className="sm:col-span-2 pt-3 border-t border-neutral-800 flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setModalOpen(false)}
+                  onClick={discardAndClose}
                   className="px-3 py-1.5 text-neutral-400 hover:text-white font-mono"
                 >
-                  Cancel
+                  {isFormDirty ? 'Discard Changes' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
