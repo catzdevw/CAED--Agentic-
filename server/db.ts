@@ -2,8 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { config } from './config';
-import { INITIAL_PROJECTS } from '../src/data/projectsData';
-import { ACTIVITY_TIMELINE, ENGINEERING_MEMORY } from '../src/data/memoryData';
 import { PROMPT_LIBRARY } from '../src/data/agentsData';
 import { USER_ENGINEERING_DEFAULTS } from '../src/data/settingsData';
 
@@ -65,9 +63,9 @@ function seed<T>(key: string, value: T) {
   if (!existing) store.set(key, value);
 }
 
-seed('projects', INITIAL_PROJECTS);
-seed('activity', ACTIVITY_TIMELINE);
-seed('memory', ENGINEERING_MEMORY);
+seed('projects', []);
+seed('activity', []);
+seed('memory', []);
 seed(
   'prompts',
   PROMPT_LIBRARY.map((prompt) => ({
