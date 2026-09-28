@@ -35,7 +35,8 @@ See `docs/ARCHITECTURE.md` for the full runtime and trust model.
 - Optional operator token protection for mutation and execution routes
 - Server-side Harness scope auditor
 - SSRF-restricted HTTP verification
-- Automated typecheck, unit tests, production build, and runtime smoke verification in GitHub Actions
+- Automated typecheck, API/security tests, production build, and runtime smoke verification in GitHub Actions
+- Real Chromium product checks for desktop/mobile overflow, keyboard navigation, dialogs, project lifecycle, failed-save input retention, and WCAG A/AA accessibility
 - Docker production image with a persistent database volume
 
 ## Requirements
@@ -173,7 +174,16 @@ Run the full local verification chain:
 npm run check
 ```
 
-This performs TypeScript checking, unit tests, and production compilation. GitHub Actions additionally starts the built production server and verifies both `/api/health` and the SPA root.
+This performs TypeScript checking, API/security tests, and production compilation.
+
+For the browser product audit, install Chromium once and run:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+GitHub Actions uses Chromium with axe accessibility checks, then starts the built production server, verifies `/api/health` and SPA delivery, and runs Docker build/runtime/persistence smoke tests.
 
 ## Production
 
@@ -235,7 +245,7 @@ Mutation/execution endpoints are protected when `DASHBOARD_AUTH_TOKEN` is config
 
 ## CI
 
-`.github/workflows/ci.yml` verifies type safety, tests, build output, server startup, API health, and SPA delivery.
+`.github/workflows/ci.yml` verifies type safety, API/security tests, production build output, browser UX/accessibility behavior, server startup, API health, SPA delivery, Docker build/runtime, and persistent database volume mounting.
 
 ## License
 
