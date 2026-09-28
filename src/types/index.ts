@@ -293,6 +293,18 @@ export interface LabExperiment {
   isSampleData: boolean;
 }
 
+export interface AiExperimentRun {
+  id: string;
+  model: string;
+  systemInstruction: string;
+  prompt: string;
+  output: string;
+  status: 'PASS' | 'ERROR';
+  durationMs: number;
+  createdAt: string;
+  error?: string;
+}
+
 export interface BenchmarkRun {
   runId: string;
   agent: string;
