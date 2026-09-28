@@ -10,7 +10,7 @@ import { exportHarnessMarkdown, getHarnessHealth } from './lib/harness';
 import { getIntegrationRegistry, testIntegration } from './lib/integrations';
 import { verifyHttpTarget } from './lib/security';
 import { syncProjectsFromGitHub } from './services/projectSync';
-import type { ActivityEvent, Project } from '../src/types';
+import type { ActivityEvent, MemoryRecord, Project, PromptTemplate } from '../src/types';
 
 const asyncRoute =
   (
@@ -103,6 +103,91 @@ const aiSchema = z.object({
 const integrationSchema = z.object({ id: z.string().min(1) });
 const verifySchema = z.object({ url: z.string().url() });
 
+const memorySchema = z.object({
+  type: z.enum(['DECISION', 'LESSON', 'DISCOVERY', 'FAILURE', 'INCIDENT']),
+  title: z.string().min(1).max(240),
+  problem: z.string().min(1).max(10_000),
+  rootCause: z.string().max(10_000).optional(),
+  resolution: z.string().min(1).max(10_000),
+  preventativeInvariant: z.string().max(10_000).optional(),
+  affectedProject: z.string().min(1).max(240),
+  evidence: z.string().max(10_000).default(''),
+  promotedToHarness: z.boolean().default(false),
+  harnessVersion: z.string().max(120).optional(),
+  date: z.string().min(1).max(40),
+  relatedEntities: z.array(z.string().max(240)).max(100).default([]),
+});
+
+const promptSchema = z.object({
+  title: z.string().min(1).max(240),
+  category: z.enum([
+    'System Prompts',
+    'Harness Loaders',
+    'Architecture',
+    'Implementation',
+    'Debugging',
+    'Review',
+    'Testing',
+    'UI',
+    'Research',
+  ]),
+  purpose: z.string().min(1).max(2_000),
+  compatibleAgent: z.string().min(1).max(240),
+  prompt: z.string().min(1).max(100_000),
+  variables: z.array(z.string().max(240)).max(100).default([]),
+  relatedWorkflow: z.string().max(500).default(''),
+  relatedProject: z.string().max(240).optional(),
+  performanceNotes: z.string().max(5_000).default(''),
+  tags: z.array(z.string().max(80)).max(50).default([]),
+  version: z.string().min(1).max(80).default('1.0.0'),
+  notes: z.string().max(5_000).optional(),
+});
+
+const projectCreateSchema = z.object({
+  id: z.string().min(1).max(160).optional(),
+  name: z.string().min(1).max(240),
+  slug: z.string().min(1).max(160).optional(),
+  description: z.string().max(10_000).default(''),
+  status: z.enum(['Active', 'Planning', 'Paused', 'Completed', 'Archived']).default('Planning'),
+  repository: z.string().max(500).default(''),
+  branch: z.string().max(240).default('main'),
+  latestCommit: z.string().max(120).default('UNAVAILABLE'),
+  pullRequest: z.string().max(240).optional(),
+  harnessVersion: z.string().max(120).default('unassigned'),
+  activePhaseId: z.string().max(160).default(''),
+  activeSliceId: z.string().max(160).default(''),
+  stack: z.array(z.string().max(120)).max(50).default([]),
+  blockers: z.array(z.string().max(1_000)).max(100).default([]),
+  architectureSummary: z.string().max(20_000).default(''),
+  verificationState: z.enum(['UNKNOWN', 'PASS', 'WARN', 'FAIL']).optional(),
+  externalLinks: z
+    .array(z.object({ label: z.string().min(1).max(120), url: z.string().url() }))
+    .max(50)
+    .optional(),
+});
+
+function recordActivity(event: Omit<ActivityEvent, 'id' | 'timestamp' | 'isSampleData'>) {
+  const activity = store.get<ActivityEvent[]>('activity', []);
+  const created: ActivityEvent = {
+    id: 'act-' + crypto.randomUUID(),
+    timestamp: new Date().toISOString(),
+    isSampleData: false,
+    ...event,
+  };
+  activity.unshift(created);
+  store.set('activity', activity.slice(0, 1000));
+  return created;
+}
+
+function slugify(value: string) {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 120);
+}
+
 export function createApp() {
   const app = express();
 
@@ -139,6 +224,39 @@ export function createApp() {
     response.json(store.get<Project[]>('projects', []));
   });
 
+  app.post('/api/projects', requireOperator, (request, response) => {
+    const body = projectCreateSchema.parse(request.body);
+    const projects = store.get<Project[]>('projects', []);
+    const slug = body.slug || slugify(body.name) || crypto.randomUUID().slice(0, 8);
+    const id = body.id || 'proj-' + slug;
+
+    if (projects.some((project) => project.id === id || project.slug === slug)) {
+      response.status(409).json({ error: 'A project with that id or slug already exists.' });
+      return;
+    }
+
+    const project: Project = {
+      ...body,
+      id,
+      slug,
+      phases: [],
+      lastModified: new Date().toISOString(),
+    } as Project;
+
+    projects.unshift(project);
+    store.set('projects', projects);
+    recordActivity({
+      type: 'PROJECT_CREATED',
+      project: project.name,
+      subject: project.id,
+      description: 'Project added to the dashboard registry.',
+      evidence: project.repository || 'Dashboard project registry',
+      actor: 'Dashboard Operator',
+      metadata: { projectId: project.id, repository: project.repository, branch: project.branch },
+    });
+    response.status(201).json(project);
+  });
+
   app.put('/api/projects/:id', requireOperator, (request, response) => {
     const projects = store.get<Project[]>('projects', []);
     const index = projects.findIndex((project) => project.id === request.params.id);
@@ -153,9 +271,50 @@ export function createApp() {
       return;
     }
 
-    projects[index] = candidate;
+    const updated = {
+      ...candidate,
+      lastModified: new Date().toISOString(),
+    };
+    projects[index] = updated;
     store.set('projects', projects);
-    response.json(candidate);
+    recordActivity({
+      type: 'PROJECT_UPDATED',
+      project: updated.name,
+      subject: updated.id,
+      description: 'Project registry entry updated.',
+      evidence: updated.repository || 'Dashboard project registry',
+      actor: 'Dashboard Operator',
+      metadata: { projectId: updated.id, repository: updated.repository, branch: updated.branch },
+    });
+    response.json(updated);
+  });
+
+  app.delete('/api/projects/:id', requireOperator, (request, response) => {
+    const projects = store.get<Project[]>('projects', []);
+    const index = projects.findIndex((project) => project.id === request.params.id);
+    if (index < 0) {
+      response.status(404).json({ error: 'Project not found.' });
+      return;
+    }
+
+    const archived = {
+      ...projects[index],
+      status: 'Archived' as const,
+      archivedAt: new Date().toISOString(),
+      lastModified: new Date().toISOString(),
+    };
+    projects[index] = archived;
+    store.set('projects', projects);
+    recordActivity({
+      type: 'PROJECT_ARCHIVED',
+      project: archived.name,
+      subject: archived.id,
+      description: 'Project archived from the active registry.',
+      evidence: archived.repository || 'Dashboard project registry',
+      actor: 'Dashboard Operator',
+      metadata: { projectId: archived.id },
+    });
+    response.json(archived);
   });
 
   app.post(
@@ -179,6 +338,173 @@ export function createApp() {
       response.json(await getRepositorySnapshot(repository, branch));
     })
   );
+
+  app.get('/api/memory', (_request, response) => {
+    response.json(store.get<MemoryRecord[]>('memory', []));
+  });
+
+  app.post('/api/memory', requireOperator, (request, response) => {
+    const body = memorySchema.parse(request.body);
+    const now = new Date().toISOString();
+    const record: MemoryRecord = {
+      ...body,
+      id: body.type + '-' + Date.now(),
+      createdAt: now,
+      updatedAt: now,
+    };
+    const records = store.get<MemoryRecord[]>('memory', []);
+    records.unshift(record);
+    store.set('memory', records);
+    recordActivity({
+      type: body.type === 'DECISION' ? 'DECISION_LOGGED' : 'MEMORY_CREATED',
+      project: body.affectedProject,
+      subject: record.id,
+      description: body.type + ': ' + body.title,
+      evidence: body.evidence || 'Engineering Memory',
+      actor: 'Dashboard Operator',
+      metadata: { memoryId: record.id, memoryType: record.type },
+    });
+    response.status(201).json(record);
+  });
+
+  app.put('/api/memory/:id', requireOperator, (request, response) => {
+    const body = memorySchema.parse(request.body);
+    const records = store.get<MemoryRecord[]>('memory', []);
+    const index = records.findIndex((record) => record.id === request.params.id);
+    if (index < 0) {
+      response.status(404).json({ error: 'Memory record not found.' });
+      return;
+    }
+    const updated: MemoryRecord = {
+      ...records[index],
+      ...body,
+      id: records[index].id,
+      createdAt: records[index].createdAt,
+      updatedAt: new Date().toISOString(),
+    };
+    records[index] = updated;
+    store.set('memory', records);
+    recordActivity({
+      type: 'MEMORY_UPDATED',
+      project: updated.affectedProject,
+      subject: updated.id,
+      description: 'Engineering memory updated: ' + updated.title,
+      evidence: updated.evidence || 'Engineering Memory',
+      actor: 'Dashboard Operator',
+      metadata: { memoryId: updated.id, memoryType: updated.type },
+    });
+    response.json(updated);
+  });
+
+  app.delete('/api/memory/:id', requireOperator, (request, response) => {
+    const records = store.get<MemoryRecord[]>('memory', []);
+    const index = records.findIndex((record) => record.id === request.params.id);
+    if (index < 0) {
+      response.status(404).json({ error: 'Memory record not found.' });
+      return;
+    }
+    const [removed] = records.splice(index, 1);
+    store.set('memory', records);
+    recordActivity({
+      type: 'MEMORY_DELETED',
+      project: removed.affectedProject,
+      subject: removed.id,
+      description: 'Engineering memory removed: ' + removed.title,
+      evidence: 'Engineering Memory deletion',
+      actor: 'Dashboard Operator',
+      metadata: { memoryId: removed.id, memoryType: removed.type },
+    });
+    response.status(204).send();
+  });
+
+  app.get('/api/prompts', (_request, response) => {
+    response.json(store.get<PromptTemplate[]>('prompts', []));
+  });
+
+  app.post('/api/prompts', requireOperator, (request, response) => {
+    const body = promptSchema.parse(request.body);
+    const now = new Date().toISOString();
+    const prompt: PromptTemplate = {
+      ...body,
+      id: 'prompt-' + crypto.randomUUID(),
+      source: 'USER',
+      lastUpdated: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+    const prompts = store.get<PromptTemplate[]>('prompts', []);
+    prompts.unshift(prompt);
+    store.set('prompts', prompts);
+    recordActivity({
+      type: 'PROMPT_CREATED',
+      project: prompt.relatedProject || 'Prompt Library',
+      subject: prompt.id,
+      description: 'Prompt created: ' + prompt.title,
+      evidence: 'Persistent Prompt Library',
+      actor: 'Dashboard Operator',
+      metadata: { promptId: prompt.id, category: prompt.category, version: prompt.version },
+    });
+    response.status(201).json(prompt);
+  });
+
+  app.put('/api/prompts/:id', requireOperator, (request, response) => {
+    const body = promptSchema.parse(request.body);
+    const prompts = store.get<PromptTemplate[]>('prompts', []);
+    const index = prompts.findIndex((prompt) => prompt.id === request.params.id);
+    if (index < 0) {
+      response.status(404).json({ error: 'Prompt not found.' });
+      return;
+    }
+    if (prompts[index].source === 'SEED') {
+      response.status(409).json({ error: 'Curated seed prompts are read-only. Create a user prompt to customize it.' });
+      return;
+    }
+    const updated: PromptTemplate = {
+      ...prompts[index],
+      ...body,
+      id: prompts[index].id,
+      source: 'USER',
+      lastUpdated: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    prompts[index] = updated;
+    store.set('prompts', prompts);
+    recordActivity({
+      type: 'PROMPT_UPDATED',
+      project: updated.relatedProject || 'Prompt Library',
+      subject: updated.id,
+      description: 'Prompt updated: ' + updated.title,
+      evidence: 'Persistent Prompt Library',
+      actor: 'Dashboard Operator',
+      metadata: { promptId: updated.id, category: updated.category, version: updated.version },
+    });
+    response.json(updated);
+  });
+
+  app.delete('/api/prompts/:id', requireOperator, (request, response) => {
+    const prompts = store.get<PromptTemplate[]>('prompts', []);
+    const index = prompts.findIndex((prompt) => prompt.id === request.params.id);
+    if (index < 0) {
+      response.status(404).json({ error: 'Prompt not found.' });
+      return;
+    }
+    if (prompts[index].source === 'SEED') {
+      response.status(409).json({ error: 'Curated seed prompts cannot be deleted.' });
+      return;
+    }
+    const [removed] = prompts.splice(index, 1);
+    store.set('prompts', prompts);
+    recordActivity({
+      type: 'PROMPT_DELETED',
+      project: removed.relatedProject || 'Prompt Library',
+      subject: removed.id,
+      description: 'Prompt deleted: ' + removed.title,
+      evidence: 'Persistent Prompt Library',
+      actor: 'Dashboard Operator',
+      metadata: { promptId: removed.id },
+    });
+    response.status(204).send();
+  });
 
   app.get('/api/activity', (_request, response) => {
     response.json(store.get<ActivityEvent[]>('activity', []));
