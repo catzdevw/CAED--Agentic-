@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   NavigationSection,
   HarnessSubSection,
@@ -65,15 +65,67 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const [knowledgeOpen, setKnowledgeOpen] = useState(false);
   const [labOpen, setLabOpen] = useState(false);
   const [memoryOpen, setMemoryOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(true);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (!isMobileOpen) return;
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseMobile();
+    const media = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (isDesktop || !isMobileOpen) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const sidebar = sidebarRef.current;
+    const focusable = () =>
+      sidebar
+        ? Array.from(
+            sidebar.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+          )
+        : [];
+
+    window.setTimeout(() => focusable()[0]?.focus(), 0);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseMobile();
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (items.length === 0) return;
+
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [isMobileOpen, onCloseMobile]);
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocusRef.current?.focus();
+    };
+  }, [isDesktop, isMobileOpen, onCloseMobile]);
 
   const handleNavClick = (section: NavigationSection) => {
     onSelectSection(section);
@@ -98,8 +150,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Container */}
       <aside
+        ref={sidebarRef}
         aria-label="Primary navigation"
-        aria-hidden={!isMobileOpen ? undefined : false}
+        aria-hidden={!isDesktop && !isMobileOpen}
+        aria-modal={!isDesktop && isMobileOpen ? true : undefined}
+        role={!isDesktop && isMobileOpen ? 'dialog' : undefined}
+        inert={!isDesktop && !isMobileOpen}
         className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-neutral-950 border-r border-neutral-800 flex flex-col transition-transform duration-200 lg:translate-x-0 ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
