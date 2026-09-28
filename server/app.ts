@@ -10,7 +10,7 @@ import { exportHarnessMarkdown, getHarnessHealth } from './lib/harness';
 import { getIntegrationRegistry, testIntegration } from './lib/integrations';
 import { verifyHttpTarget } from './lib/security';
 import { syncProjectsFromGitHub } from './services/projectSync';
-import type { ActivityEvent, MemoryRecord, Project, PromptTemplate } from '../src/types';
+import type { ActivityEvent, AiExperimentRun, MemoryRecord, Project, PromptTemplate } from '../src/types';
 
 const asyncRoute =
   (
@@ -573,14 +573,75 @@ export function createApp() {
     response.json(auditDiff(body.manifest, body.diff));
   });
 
+  app.get('/api/lab/runs', (_request, response) => {
+    response.json(store.get<AiExperimentRun[]>('ai-experiment-runs', []));
+  });
+
   app.post(
     '/api/ai/generate',
     requireOperator,
     limitAi,
     asyncRoute(async (request, response) => {
       const body = aiSchema.parse(request.body);
-      const result = await generateGemini(body.prompt, body.systemInstruction);
-      response.json({ ...result, generatedAt: new Date().toISOString() });
+      const startedAt = Date.now();
+      const createdAt = new Date().toISOString();
+
+      try {
+        const result = await generateGemini(body.prompt, body.systemInstruction);
+        const run: AiExperimentRun = {
+          id: 'ai-run-' + crypto.randomUUID(),
+          model: result.model,
+          systemInstruction: body.systemInstruction || '',
+          prompt: body.prompt,
+          output: result.text,
+          status: 'PASS',
+          durationMs: Date.now() - startedAt,
+          createdAt,
+        };
+        const history = store.get<AiExperimentRun[]>('ai-experiment-runs', []);
+        history.unshift(run);
+        store.set('ai-experiment-runs', history.slice(0, 200));
+
+        recordActivity({
+          type: 'AI_EXPERIMENT_EXECUTED',
+          project: 'Agentic Lab',
+          subject: run.id,
+          description: 'Live AI experiment completed using ' + run.model + '.',
+          evidence: run.durationMs + 'ms execution duration',
+          actor: 'Dashboard Operator',
+          metadata: { runId: run.id, model: run.model, status: run.status, durationMs: run.durationMs },
+        });
+
+        response.json(run);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const run: AiExperimentRun = {
+          id: 'ai-run-' + crypto.randomUUID(),
+          model: config.geminiModel,
+          systemInstruction: body.systemInstruction || '',
+          prompt: body.prompt,
+          output: '',
+          status: 'ERROR',
+          durationMs: Date.now() - startedAt,
+          createdAt,
+          error: message,
+        };
+        const history = store.get<AiExperimentRun[]>('ai-experiment-runs', []);
+        history.unshift(run);
+        store.set('ai-experiment-runs', history.slice(0, 200));
+
+        recordActivity({
+          type: 'AI_EXPERIMENT_EXECUTED',
+          project: 'Agentic Lab',
+          subject: run.id,
+          description: 'Live AI experiment failed using ' + run.model + '.',
+          evidence: message.slice(0, 500),
+          actor: 'Dashboard Operator',
+          metadata: { runId: run.id, model: run.model, status: run.status, durationMs: run.durationMs },
+        });
+
+        throw error;
+      }
     })
   );
 
