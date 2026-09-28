@@ -61,6 +61,7 @@ export const HarnessExplorer: React.FC<HarnessExplorerProps> = ({ onShowToast })
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter files..."
+                aria-label="Filter Harness reference files"
                 className="w-full bg-neutral-950 border border-neutral-800 text-neutral-200 pl-8 pr-2 py-1.5 text-xs rounded-none focus:outline-none focus:border-neutral-600 font-mono"
               />
             </div>
