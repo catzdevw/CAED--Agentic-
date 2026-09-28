@@ -17,6 +17,7 @@ export const AiRunner: React.FC<AiRunnerProps> = ({ onShowToast }) => {
   const [runResult, setRunResult] = useState<AiExperimentRun | null>(null);
   const [history, setHistory] = useState<AiExperimentRun[]>([]);
   const [historyError, setHistoryError] = useState('');
+  const [runError, setRunError] = useState('');
   const [running, setRunning] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
@@ -38,6 +39,7 @@ export const AiRunner: React.FC<AiRunnerProps> = ({ onShowToast }) => {
 
   const run = async () => {
     setRunning(true);
+    setRunError('');
     setRunResult(null);
     try {
       const response = await generateAi(prompt, systemInstruction);
@@ -51,7 +53,10 @@ export const AiRunner: React.FC<AiRunnerProps> = ({ onShowToast }) => {
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      onShowToast('AI execution failed: ' + message);
+      setRunError(
+        'AI execution failed. The prompt was not cleared. Check Gemini configuration or authentication, then retry. ' +
+          message
+      );
       void refreshHistory();
     } finally {
       setRunning(false);
@@ -111,7 +116,10 @@ export const AiRunner: React.FC<AiRunnerProps> = ({ onShowToast }) => {
           </button>
         </section>
 
-        <section className="border border-neutral-800 bg-neutral-950 p-5 min-h-[460px] flex flex-col">
+        <section
+          className="border border-neutral-800 bg-neutral-950 p-5 min-h-[460px] flex flex-col"
+          aria-busy={running}
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-800 pb-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -127,6 +135,12 @@ export const AiRunner: React.FC<AiRunnerProps> = ({ onShowToast }) => {
                 : 'No current run'}
             </span>
           </div>
+
+          {runError && (
+            <div role="alert" className="mt-4 border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-200 leading-relaxed">
+              {runError}
+            </div>
+          )}
 
           <pre className="flex-1 mt-4 whitespace-pre-wrap break-words text-xs leading-relaxed font-mono text-neutral-300 overflow-auto">
             {runResult
@@ -164,8 +178,8 @@ export const AiRunner: React.FC<AiRunnerProps> = ({ onShowToast }) => {
         </div>
 
         {historyError ? (
-          <div className="p-4 text-xs text-rose-300">
-            Experiment history unavailable: {historyError}
+          <div role="alert" className="p-4 text-xs text-rose-200">
+            Experiment history is unavailable. Existing live execution is unaffected. {historyError}
           </div>
         ) : history.length === 0 ? (
           <div className="p-6 text-xs text-neutral-500 text-center">
