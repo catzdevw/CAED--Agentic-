@@ -210,7 +210,7 @@ export const MemoryView: React.FC<MemoryViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center border border-neutral-800 bg-neutral-950 p-0.5 text-xs font-mono">
+          <div role="tablist" aria-label="Engineering Memory sections" className="flex items-center border border-neutral-800 bg-neutral-950 p-0.5 text-xs font-mono overflow-x-auto max-w-full">
             {[
               { id: 'decisions', label: 'Decisions' },
               { id: 'lessons', label: 'Lessons & Incidents' },
@@ -219,6 +219,8 @@ export const MemoryView: React.FC<MemoryViewProps> = ({
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={activeSubSection === tab.id}
                 onClick={() => onSelectSubSection(tab.id as MemorySubSection)}
                 className={`px-3 py-1 transition-colors whitespace-nowrap ${
                   activeSubSection === tab.id
