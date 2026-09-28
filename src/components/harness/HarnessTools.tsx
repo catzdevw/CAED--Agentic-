@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { HARNESS_LIFECYCLE_STAGES } from '../../data/harnessData';
-import { Play, RotateCcw, CheckCircle2, ShieldAlert, FileCode, Check, AlertCircle } from 'lucide-react';
+import { Play, RotateCcw, CheckCircle2, ShieldAlert, FileCode, Check, AlertCircle } from 'lucide-react';\nimport { runHarnessAudit } from '../../lib/api';
 
 interface HarnessToolsProps {
   onShowToast: (msg: string) => void;
@@ -50,49 +50,24 @@ export const HarnessTools: React.FC<HarnessToolsProps> = ({ onShowToast }) => {
     onShowToast('Lifecycle Runner reset to Stage 1 (Understand)');
   };
 
-  const handleRunAudit = () => {
+  const handleRunAudit = async () => {
     const manifestFiles = sliceManifestInput
       .split('\n')
-      .map((f) => f.trim())
+      .map((file) => file.trim())
       .filter(Boolean);
 
-    // Extract filenames from git diff input
-    const diffFiles: string[] = [];
-    const diffRegex = /diff --git a\/(.+?) b\/(.+?)$/gm;
-    let match;
-    while ((match = diffRegex.exec(gitDiffInput)) !== null) {
-      if (match[1]) diffFiles.push(match[1]);
-    }
-
-    // Check for violations
-    const violations: string[] = [];
-    diffFiles.forEach((file) => {
-      if (!manifestFiles.includes(file)) {
-        violations.push(`Scope Creep: File "${file}" is modified in git diff but NOT declared in Slice Manifest.`);
-      }
-    });
-
-    // Check for forbidden anti-patterns in diff
-    if (gitDiffInput.includes('rounded-full bg-') || gitDiffInput.includes('badge-pill')) {
-      violations.push(`UI Harness Violation: Detected candidate candy badge pill in component diff.`);
-    }
-
-    if (violations.length === 0) {
-      setAuditResult({
-        status: 'PASS',
-        violations: [],
-        allowedCount: diffFiles.length,
-        auditedFiles: diffFiles,
-      });
-      onShowToast('Constitution Audit Passed: Zero Scope Violations.');
-    } else {
-      setAuditResult({
-        status: 'VIOLATION',
-        violations,
-        allowedCount: diffFiles.length,
-        auditedFiles: diffFiles,
-      });
-      onShowToast(`Audit Blocked: ${violations.length} violations detected.`);
+    try {
+      const result = await runHarnessAudit(manifestFiles, gitDiffInput);
+      setAuditResult(result);
+      onShowToast(
+        result.status === 'PASS'
+          ? 'Server-side Constitution Audit Passed.'
+          : 'Server-side audit blocked: ' + result.violations.length + ' violation(s).'
+      );
+    } catch (error) {
+      onShowToast(
+        'Harness audit failed: ' + (error instanceof Error ? error.message : String(error))
+      );
     }
   };
 
@@ -142,7 +117,7 @@ export const HarnessTools: React.FC<HarnessToolsProps> = ({ onShowToast }) => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-800 pb-3">
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
-                  Active Simulation
+                  Interactive Walkthrough
                 </span>
                 <h3 className="text-sm font-bold text-neutral-100 font-mono">
                   {HARNESS_LIFECYCLE_STAGES[currentStageIdx].stage}
@@ -194,8 +169,8 @@ export const HarnessTools: React.FC<HarnessToolsProps> = ({ onShowToast }) => {
                     {HARNESS_LIFECYCLE_STAGES[currentStageIdx].requiredEvidence}
                   </p>
                   <div className="pt-2 border-t border-neutral-800/60 flex items-center justify-between text-[11px] font-mono text-neutral-400">
-                    <span>Truth Hierarchy Check: Level 1</span>
-                    <span className="text-emerald-400">Verified</span>
+                    <span>Evidence Requirement</span>
+                    <span className="text-emerald-400">Required</span>
                   </div>
                 </div>
               </div>
@@ -239,7 +214,7 @@ export const HarnessTools: React.FC<HarnessToolsProps> = ({ onShowToast }) => {
                 KIKIAM Scope & Constitution Auditor
               </h3>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Simulates pre-commit git diff inspection against declared slice boundary manifest.
+                Runs server-side git diff inspection against the declared authorization manifest.
               </p>
             </div>
             <button
@@ -268,7 +243,7 @@ export const HarnessTools: React.FC<HarnessToolsProps> = ({ onShowToast }) => {
             {/* Input 2: Git Diff */}
             <div className="space-y-1.5">
               <label className="text-[11px] font-mono text-neutral-400 uppercase tracking-wider block">
-                Simulated Git Diff Header
+                Git Diff
               </label>
               <textarea
                 rows={6}

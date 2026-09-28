@@ -1,100 +1,227 @@
-# 🤖 Agentic Engineering Dashboard
+# KIKIAM — Agentic Engineering Dashboard
 
-An interactive dashboard for managing, monitoring, and orchestrating autonomous AI agents, multi-agent workflows, evaluation harnesses, knowledge bases, and memory systems.
+A personal full-stack engineering command center for project execution, KIKIAM Harness governance, agent/model experimentation, engineering memory, live repository state, and continuous improvement.
 
-Built with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS**, and **Framer Motion**.
+The original UI prototype is now backed by a Node/Express platform API, SQLite persistence, GitHub/Harness synchronization, server-side Gemini execution, runtime verification, integration probes, CI, and production packaging.
 
----
+## Current architecture
 
-## ✨ Features
-
-- 🎛️ **Command Center**: Real-time overview of active agents, system status, active runs, and performance metrics.
-- 🤖 **Agent Management**: Monitor agent lifecycles, execution traces, prompts, tools, and capabilities.
-- 🧪 **Evaluation & Harness**: Benchmark agent models, test prompt iterations, and evaluate agent safety & accuracy.
-- 📚 **Knowledge Base**: Manage RAG data sources, embeddings, vector search indexes, and context retrieval pipelines.
-- 🧠 **Memory Bank**: Inspect short-term and long-term agent memories, conversation graphs, and persistent states.
-- 🔄 **Workflows**: Construct and visual-trace multi-agent orchestration pipelines and task delegation trees.
-- 🔬 **Lab Sandbox**: Playground to test Gemini AI models, custom agent behaviors, and tool calls interactively.
-- 📁 **Projects**: Organize agents, workflows, and datasets by project workspace.
-- ⚙️ **Settings & Stack**: Configure API keys, model parameters (Google GenAI / Gemini), and platform extensions.
-
----
-
-## 🛠️ Tech Stack
-
-- **Frontend**: [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
-- **Build Tool**: [Vite 8](https://vitejs.dev/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
-- **AI Integration**: [@google/genai SDK](https://www.npmjs.com/package/@google/genai)
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- Node.js (v18+ recommended)
-- npm or yarn
-
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/kyumw3b/Kikiam--Agentic-Engineering-Dashboard.git
-   cd Kikiam--Agentic-Engineering-Dashboard
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Configure Environment Variables (Optional for AI integration):**
-   Copy `.env.example` to `.env` and add your API key if required:
-   ```bash
-   cp .env.example .env
-   ```
-
-4. **Start the Development Server:**
-   ```bash
-   npm run dev
-   ```
-   Open your browser and navigate to `http://localhost:3000`.
-
----
-
-## 📜 Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Starts the development server at `http://localhost:3000` |
-| `npm run build` | Builds the project for production |
-| `npm run preview` | Previews the production build locally |
-| `npm run lint` | Runs TypeScript type checking |
-
----
-
-## 📂 Project Structure
-
-```
-├── src/
-│   ├── components/       # Modular UI components (CommandCenter, Agents, Workflows, etc.)
-│   ├── data/             # Mock datasets and configuration state
-│   ├── types/            # TypeScript interfaces & schema definitions
-│   ├── App.tsx           # Main application entry point & routing
-│   ├── main.tsx          # React DOM render root
-│   └── index.css         # Global CSS & Tailwind setup
-├── public/               # Static assets
-├── index.html            # HTML template
-├── package.json          # Project dependencies & scripts
-├── tsconfig.json         # TypeScript configuration
-└── vite.config.ts        # Vite build configuration
+```text
+React 19 + TypeScript + Tailwind
+            |
+            | same-origin /api/*
+            v
+Node.js 22 + Express
+   |        |        |
+ SQLite   GitHub   Gemini
+   |        |
+ state    projects + canonical Harness
 ```
 
----
+See `docs/ARCHITECTURE.md` for the full runtime and trust model.
 
-## 📝 License
+## Core capabilities
 
-This project is open-source under the MIT License.
+- Command Center with persisted projects, phases, slices, blockers, and verification state
+- GitHub synchronization for commit, branch, PR, and workflow metadata
+- Canonical KIKIAM Harness HEAD verification, artifact inventory, stale-reference audit, and full Markdown export
+- Agentic Lab with real server-side Gemini execution
+- SQLite-backed settings, project state, activity, and integration probe history
+- Runtime-derived integration status instead of fabricated CONNECTED labels
+- Server-side secret boundary for GitHub, Gemini, Notion, Vercel, and n8n credentials
+- Optional operator token protection for mutation and execution routes
+- Server-side Harness scope auditor
+- SSRF-restricted HTTP verification
+- Automated typecheck, unit tests, production build, and runtime smoke verification in GitHub Actions
+- Docker production image with a persistent database volume
+
+## Requirements
+
+- Node.js 22+
+- npm
+- Optional credentials depending on integrations you want enabled
+
+## Environment setup
+
+Copy the example configuration:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### Frontend Setup
+
+The frontend is React 19 + TypeScript + Vite + Tailwind CSS.
+
+```bash
+npm install
+npm run dev
+```
+
+The normal `npm run dev` command starts the full-stack server at:
+
+```text
+http://localhost:3000
+```
+
+For isolated frontend work only:
+
+```bash
+npm run dev:client
+```
+
+### Backend Setup
+
+The backend is an Express server running through `tsx` in development and an esbuild bundle in production.
+
+Important variables:
+
+```env
+PORT=3000
+APP_URL=http://localhost:3000
+DASHBOARD_AUTH_TOKEN=
+GITHUB_TOKEN=
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.8-flash
+```
+
+If `DASHBOARD_AUTH_TOKEN` is set, enter the same token in **Settings → Session API Token**. It is stored only in the browser session.
+
+For private GitHub repositories, use a fine-grained token with only the repository permissions the dashboard needs.
+
+### Database Setup
+
+No external database server is required for the dashboard itself.
+
+SQLite is created automatically at:
+
+```text
+.data/dashboard.db
+```
+
+Configure another location with:
+
+```env
+DATABASE_PATH=.data/dashboard.db
+```
+
+The database uses WAL mode and persists projects, activity, engineering defaults, integration probe results, and synchronization metadata.
+
+The TypeScript datasets are first-run seeds only. After initialization, persisted documents become the runtime source.
+
+## Canonical Harness configuration
+
+```env
+HARNESS_REPOSITORY=kyumw3b/Kikiam-Harness-Engine
+HARNESS_BRANCH=main
+HARNESS_STALE_REFERENCES=Kirch-Nairu/kikiam-harness
+```
+
+The Harness Health page reads the live configured repository. It no longer relies on manually checked UI claims.
+
+## GitHub project synchronization
+
+With `GITHUB_TOKEN` configured, automatic synchronization is enabled by default:
+
+```env
+AUTO_SYNC_GITHUB=true
+SYNC_INTERVAL_MS=300000
+```
+
+You can also trigger synchronization manually from **Settings & Integrations**.
+
+A project repository value must resolve to a GitHub `owner/repository` coordinate.
+
+## Server-side Gemini
+
+Gemini credentials never enter browser JavaScript.
+
+```env
+GEMINI_API_KEY=...
+GEMINI_MODEL=gemini-3.8-flash
+```
+
+Use **Lab → Experiments → Live AI Runner** to execute a real model call.
+
+## Optional integrations
+
+The Settings page can probe these services when their environment variables are configured:
+
+```env
+NOTION_TOKEN=
+VERCEL_TOKEN=
+VERCEL_PROJECT_ID=
+N8N_BASE_URL=
+```
+
+A service is not shown as CONNECTED until a runtime probe has succeeded.
+
+## Verification
+
+Run the full local verification chain:
+
+```bash
+npm run check
+```
+
+This performs TypeScript checking, unit tests, and production compilation. GitHub Actions additionally starts the built production server and verifies both `/api/health` and the SPA root.
+
+## Production
+
+### Native Node
+
+```bash
+npm install
+npm run build
+```
+
+Then start with `NODE_ENV=production npm start`. On Windows PowerShell:
+
+```powershell
+$env:NODE_ENV="production"
+npm start
+```
+
+### Docker
+
+```bash
+docker build -t kikiam-dashboard .
+docker run --rm -p 3000:3000 -v kikiam-data:/app/data --env-file .env kikiam-dashboard
+```
+
+## API surface
+
+```text
+GET  /api/health
+GET  /api/status
+GET  /api/projects
+POST /api/github/sync-projects
+GET  /api/github/repository
+GET  /api/harness/health
+GET  /api/harness/export
+POST /api/harness/audit
+POST /api/ai/generate
+POST /api/verification/self
+POST /api/verification/http
+POST /api/integrations/test
+GET  /api/settings
+PUT  /api/settings
+GET  /api/activity
+POST /api/activity
+```
+
+Mutation/execution endpoints are protected when `DASHBOARD_AUTH_TOKEN` is configured.
+
+## CI
+
+`.github/workflows/ci.yml` verifies type safety, tests, build output, server startup, API health, and SPA delivery.
+
+## License
+
+MIT. See `LICENSE`.

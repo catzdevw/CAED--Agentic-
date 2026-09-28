@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   NavigationSection,
   HarnessSubSection,
@@ -29,10 +29,10 @@ import { EngineeringStackView } from './components/stack/EngineeringStackView';
 import { KnowledgeView } from './components/knowledge/KnowledgeView';
 import { LabView } from './components/lab/LabView';
 import { MemoryView } from './components/memory/MemoryView';
-import { SettingsView } from './components/settings/SettingsView';
+import { SettingsView } from './components/settings/SettingsView';\nimport { loadActivity, loadProjects } from './lib/api';
 
 export default function App() {
-  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
+  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);\n  const [activityTimeline, setActivityTimeline] = useState(ACTIVITY_TIMELINE);
   const [activeProject, setActiveProject] = useState<Project>(INITIAL_PROJECTS[0]); // Talibon Portal
   const [selectedProjectForDetail, setSelectedProjectForDetail] = useState<Project | null>(null);
   const [targetSliceId, setTargetSliceId] = useState<string | undefined>(undefined);
@@ -49,6 +49,39 @@ export default function App() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const refreshRuntimeState = async () => {
+      const [projectResult, activityResult] = await Promise.allSettled([
+        loadProjects(),
+        loadActivity(),
+      ]);
+
+      if (!mounted) return;
+
+      if (projectResult.status === 'fulfilled' && projectResult.value.length > 0) {
+        setProjects(projectResult.value);
+        setActiveProject((current) =>
+          projectResult.value.find((project) => project.id === current.id) ||
+          projectResult.value[0]
+        );
+      }
+
+      if (activityResult.status === 'fulfilled') {
+        setActivityTimeline(activityResult.value);
+      }
+    };
+
+    void refreshRuntimeState();
+    const timer = window.setInterval(refreshRuntimeState, 60_000);
+
+    return () => {
+      mounted = false;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -167,7 +200,7 @@ export default function App() {
             <CommandCenterView
               activeProject={activeProject}
               allProjects={projects}
-              activityTimeline={ACTIVITY_TIMELINE}
+              activityTimeline={activityTimeline}
               onSelectProject={(proj) => {
                 setActiveProject(proj);
                 showToast(`Switched active project context to ${proj.name}`);

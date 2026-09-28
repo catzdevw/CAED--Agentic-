@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { LabSubSection, LabExperiment } from '../../types';
 import { LAB_EXPERIMENTS, BENCHMARK_RUNS } from '../../data/labData';
-import { StatusBadge } from '../common/StatusBadge';
+import { StatusBadge } from '../common/StatusBadge';\nimport { AiRunner } from './AiRunner';
 import { FlaskConical, ArrowRight, ShieldAlert, CheckCircle2, FileText, ArrowDown } from 'lucide-react';
 
 interface LabViewProps {
@@ -30,7 +30,7 @@ export const LabView: React.FC<LabViewProps> = ({
             Agentic Lab & Continuous Improvement
           </h1>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Empirical experimentation environment. Laboratory findings do NOT automatically alter governing Harness doctrine without Human Authority.
+            Live model execution plus empirical experimentation. Laboratory findings do NOT automatically alter governing Harness doctrine without Human Authority.
           </p>
         </div>
 
@@ -60,6 +60,10 @@ export const LabView: React.FC<LabViewProps> = ({
       {/* SUB-SECTION 1: EXPERIMENTS */}
       {activeSubSection === 'experiments' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-12">
+            <AiRunner onShowToast={onShowToast} />
+          </div>
+
           {/* Left Column (5 cols): Experiment List */}
           <div className="lg:col-span-5 space-y-2">
             <h2 className="text-xs font-mono uppercase tracking-wider text-neutral-400 mb-2">

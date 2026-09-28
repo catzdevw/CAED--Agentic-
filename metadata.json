@@ -1,6 +1,8 @@
 {
   "name": "JHAYR — Agentic Engineering Dashboard",
-  "description": "Personal Engineering Command Center for managing software projects, operating the KIKIAM Harness, organizing AI agents, workflows, lab experiments, and continuous improvement.",
+  "description": "Full-stack personal engineering command center for KIKIAM Harness governance, live project state, AI execution, verification, engineering memory, and continuous improvement.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
