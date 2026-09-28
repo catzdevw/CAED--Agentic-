@@ -23,21 +23,37 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onShowToast }) => {
   const [token, setToken] = useState(() => getSessionToken());
   const [probing, setProbing] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
+  const [savingDefaults, setSavingDefaults] = useState(false);
+  const [statusError, setStatusError] = useState('');
+  const [settingsError, setSettingsError] = useState('');
+  const [syncError, setSyncError] = useState('');
 
   const refreshStatus = async () => {
+    setStatusError('');
     try {
       const status = await loadPlatformStatus();
       setIntegrations(status.integrations);
-    } catch {
-      onShowToast('Platform API unavailable; showing fallback integration registry.');
+    } catch (error) {
+      setStatusError(
+        'Live integration status is unavailable. The configuration registry below is a fallback reference only. ' +
+          (error instanceof Error ? error.message : String(error))
+      );
     }
   };
 
   useEffect(() => {
     void refreshStatus();
     loadSettings()
-      .then((value) => setDefaults({ ...USER_ENGINEERING_DEFAULTS, ...value }))
-      .catch(() => undefined);
+      .then((value) => {
+        setDefaults({ ...USER_ENGINEERING_DEFAULTS, ...value });
+        setSettingsError('');
+      })
+      .catch((error) =>
+        setSettingsError(
+          'Engineering preferences could not be loaded. ' +
+            (error instanceof Error ? error.message : String(error))
+        )
+      );
   }, []);
 
   const handleTestConnection = async (id: string, name: string) => {
@@ -49,8 +65,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onShowToast }) => {
       );
       onShowToast(name + ': ' + result.status + ' — ' + result.details);
     } catch (error) {
-      onShowToast(
-        name + ' probe failed: ' + (error instanceof Error ? error.message : String(error))
+      setStatusError(
+        name + ' probe failed. ' + (error instanceof Error ? error.message : String(error))
       );
     } finally {
       setProbing(null);
@@ -59,13 +75,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onShowToast }) => {
 
   const handleSaveDefaults = async (event: React.FormEvent) => {
     event.preventDefault();
+    setSavingDefaults(true);
+    setSettingsError('');
     try {
       await saveSettings(defaults);
-      onShowToast('Engineering defaults persisted to SQLite.');
+      onShowToast('Engineering preferences saved.');
     } catch (error) {
-      onShowToast(
-        'Settings save failed: ' + (error instanceof Error ? error.message : String(error))
+      setSettingsError(
+        'Engineering preferences could not be saved. ' +
+          (error instanceof Error ? error.message : String(error))
       );
+    } finally {
+      setSavingDefaults(false);
     }
   };
 
@@ -80,14 +101,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onShowToast }) => {
 
   const handleSyncProjects = async () => {
     setSyncing(true);
+    setSyncError('');
     try {
       const result = await syncProjects();
       const synced = result.results.filter((item) => item.status === 'SYNCED').length;
       const failed = result.results.filter((item) => item.status === 'FAILED').length;
       onShowToast('GitHub sync complete: ' + synced + ' synced, ' + failed + ' failed.');
     } catch (error) {
-      onShowToast(
-        'GitHub sync failed: ' + (error instanceof Error ? error.message : String(error))
+      setSyncError(
+        'GitHub sync failed. Existing project data remains available; repository snapshots may be stale. ' +
+          (error instanceof Error ? error.message : String(error))
       );
     } finally {
       setSyncing(false);
@@ -105,7 +128,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onShowToast }) => {
         </p>
       </div>
 
+      {statusError && (
+        <div role="alert" className="border border-amber-900/60 bg-amber-950/20 p-3 text-xs text-amber-200">
+          {statusError}
+        </div>
+      )}
+      {settingsError && (
+        <div role="alert" className="border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-200">
+          {settingsError}
+        </div>
+      )}
+      {syncError && (
+        <div role="alert" className="border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-200">
+          {syncError}
+        </div>
+      )}
+
       <section className="border border-neutral-800 bg-neutral-950 p-5 space-y-4">
+        <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+          SECURITY
+        </div>
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-neutral-400" />
           <div>
@@ -136,7 +178,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onShowToast }) => {
       <section className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-xs font-mono uppercase tracking-wider text-neutral-400">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+              RUNTIME / INTEGRATIONS
+            </div>
+            <h2 className="text-sm font-semibold text-neutral-100 mt-0.5">
               Live Integrations
             </h2>
             <p className="text-[11px] text-neutral-500 mt-1">
@@ -200,7 +245,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onShowToast }) => {
 
       <section className="border border-neutral-800 bg-neutral-950 p-5 space-y-4">
         <div className="border-b border-neutral-800 pb-2">
-          <h2 className="text-sm font-bold text-neutral-100">Engineering Defaults</h2>
+          <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+            ENGINEERING PREFERENCES
+          </div>
+          <h2 className="text-sm font-bold text-neutral-100 mt-0.5">Engineering Defaults</h2>
           <p className="text-xs text-neutral-400 mt-0.5">
             Persisted in the dashboard database rather than only React state.
           </p>
@@ -267,9 +315,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onShowToast }) => {
           <div className="md:col-span-2 pt-2 border-t border-neutral-900 flex justify-end">
             <button
               type="submit"
-              className="px-4 py-1.5 bg-neutral-100 text-neutral-900 hover:bg-white font-mono text-xs font-medium"
+              disabled={savingDefaults}
+              className="px-4 py-1.5 bg-neutral-100 text-neutral-900 hover:bg-white disabled:opacity-50 font-mono text-xs font-medium"
             >
-              Persist Configuration
+              {savingDefaults ? 'Saving…' : 'Save Preferences'}
             </button>
           </div>
         </form>
