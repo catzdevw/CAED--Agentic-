@@ -69,6 +69,22 @@ test('protected mutations reject requests without the operator token', async () 
   assert.equal(response.status, 401);
 });
 
+test('protected mutations reject an incorrect operator token', async () => {
+  const response = await request('/api/memory', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer definitely-wrong' },
+    body: JSON.stringify({}),
+  });
+  assert.equal(response.status, 401);
+});
+
+test('AI experiment history is persisted behind a readable API surface', async () => {
+  const response = await request('/api/lab/runs');
+  assert.equal(response.status, 200);
+  const runs = await response.json();
+  assert.ok(Array.isArray(runs));
+});
+
 test('memory writes persist and generate audit activity', async () => {
   const payload = {
     type: 'LESSON',
