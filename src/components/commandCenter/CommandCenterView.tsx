@@ -49,8 +49,11 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
   const [platformStatus, setPlatformStatus] = useState<PlatformStatus | null>(null);
   const [harnessHealth, setHarnessHealth] = useState<HarnessHealthResponse | null>(null);
   const [statusError, setStatusError] = useState('');
+  const [operationError, setOperationError] = useState('');
+  const [verificationSummary, setVerificationSummary] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   const activePhase =
     activeProject.phases.find((phase) => phase.id === activeProject.activePhaseId) ||
@@ -64,6 +67,19 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
       platformStatus?.integrations.filter((integration) => integration.status === 'CONNECTED')
         .length || 0,
     [platformStatus]
+  );
+
+  const attentionProjects = useMemo(
+    () =>
+      allProjects.filter(
+        (project) =>
+          project.blockers.length > 0 ||
+          project.status === 'Paused' ||
+          ['STALE', 'AUTH_FAILED', 'RATE_LIMITED', 'UNAVAILABLE', 'ERROR'].includes(
+            project.repositoryStatus || ''
+          )
+      ),
+    [allProjects]
   );
 
   const refreshLiveStatus = async () => {
@@ -94,24 +110,49 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
 
   const runSync = async () => {
     setSyncing(true);
+    setOperationError('');
     try {
       const result = await syncProjects();
       onProjectsSynchronized(result.projects);
       const failed = result.results.filter((item) => item.status === 'FAILED').length;
-      onShowToast(
-        'GitHub sync completed: ' +
-          result.results.length +
-          ' project(s), ' +
-          failed +
-          ' failed.'
-      );
+      if (failed > 0) {
+        setOperationError(
+          'GitHub sync completed with ' +
+            failed +
+            ' failure(s). Existing snapshots remain available but affected projects may be STALE.'
+        );
+      } else {
+        onShowToast('GitHub sync completed for ' + result.results.length + ' project(s).');
+      }
     } catch (error) {
-      onShowToast(
-        'GitHub sync failed: ' + (error instanceof Error ? error.message : String(error))
+      setOperationError(
+        'GitHub sync failed. Existing project data remains available. ' +
+          (error instanceof Error ? error.message : String(error))
       );
     } finally {
       setSyncing(false);
       void refreshLiveStatus();
+    }
+  };
+
+  const verifyPlatformRuntime = async () => {
+    setVerifying(true);
+    setOperationError('');
+    setVerificationSummary('');
+    try {
+      const result = await verifyRuntime();
+      setVerificationSummary(
+        result.status +
+          ' · ' +
+          result.checks.map((check) => check.name + ': ' + check.status).join(' · ')
+      );
+    } catch (error) {
+      setOperationError(
+        'Runtime verification failed. ' +
+          (error instanceof Error ? error.message : String(error))
+      );
+    } finally {
+      setVerifying(false);
     }
   };
 
@@ -153,8 +194,14 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
       </header>
 
       {statusError && (
-        <div className="border border-amber-900/60 bg-amber-950/20 p-3 text-xs text-amber-300">
-          Some live platform state is unavailable: {statusError}
+        <div role="alert" className="border border-amber-900/60 bg-amber-950/20 p-3 text-xs text-amber-200">
+          Some live platform state is unavailable. Persisted project data remains available. {statusError}
+        </div>
+      )}
+
+      {operationError && (
+        <div role="alert" className="border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-200">
+          {operationError}
         </div>
       )}
 
@@ -379,27 +426,12 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
         <div className="p-4 border-t border-neutral-800 flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={async () => {
-              onShowToast('Running live platform verification…');
-              try {
-                const result = await verifyRuntime();
-                onShowToast(
-                  'Runtime verification ' +
-                    result.status +
-                    ' — ' +
-                    result.checks.map((check) => check.name + ': ' + check.status).join(', ')
-                );
-              } catch (error) {
-                onShowToast(
-                  'Runtime verification failed: ' +
-                    (error instanceof Error ? error.message : String(error))
-                );
-              }
-            }}
-            className="px-3 py-1.5 text-xs font-mono bg-neutral-100 text-neutral-900 hover:bg-white flex items-center gap-1.5"
+            onClick={() => void verifyPlatformRuntime()}
+            disabled={verifying}
+            className="px-3 py-1.5 text-xs font-mono bg-neutral-100 text-neutral-900 hover:bg-white disabled:opacity-50 flex items-center gap-1.5"
           >
-            <Terminal className="w-3.5 h-3.5" />
-            Verify Runtime
+            {verifying ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Terminal className="w-3.5 h-3.5" />}
+            {verifying ? 'Verifying…' : 'Verify Runtime'}
           </button>
           <button
             type="button"
@@ -410,14 +442,24 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             Harness Health
           </button>
         </div>
+        {verificationSummary && (
+          <div role="status" className="px-4 pb-4 text-[11px] font-mono text-neutral-400">
+            Runtime verification: {verificationSummary}
+          </div>
+        )}
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section className="lg:col-span-2 border border-neutral-800 bg-neutral-950">
           <div className="p-4 border-b border-neutral-800 flex items-center justify-between">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-400">
-              Projects
-            </h3>
+            <div>
+              <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-300">
+                Projects Requiring Attention
+              </h3>
+              <p className="text-[11px] text-neutral-500 mt-1">
+                Blockers, paused work, and stale or failed repository state.
+              </p>
+            </div>
             <button
               type="button"
               onClick={onNavigateToProjects}
@@ -427,26 +469,34 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             </button>
           </div>
           <div className="divide-y divide-neutral-800">
-            {allProjects.slice(0, 6).map((project) => (
-              <button
-                type="button"
-                key={project.id}
-                onClick={() => onSelectProject(project)}
-                className="w-full p-3 text-left hover:bg-neutral-900/50 transition-colors"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-neutral-100 truncate">{project.name}</div>
-                    <div className="text-[10px] font-mono text-neutral-500 mt-1 truncate">
-                      {project.repository || 'No repository assigned'} · {project.branch || 'main'}
+            {attentionProjects.length === 0 ? (
+              <div className="p-4 text-xs text-neutral-500">
+                No projects currently require attention.
+              </div>
+            ) : (
+              attentionProjects.slice(0, 6).map((project) => (
+                <button
+                  type="button"
+                  key={project.id}
+                  onClick={() => onSelectProject(project)}
+                  className="w-full p-3 text-left hover:bg-neutral-900/50 transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-neutral-100 truncate">{project.name}</div>
+                      <div className="text-[10px] font-mono text-neutral-500 mt-1 truncate">
+                        {project.blockers.length > 0
+                          ? project.blockers[0]
+                          : project.repository || 'No repository assigned'}
+                      </div>
+                    </div>
+                    <div className="text-[10px] font-mono text-neutral-500 shrink-0">
+                      {project.repositoryStatus || project.status.toUpperCase()}
                     </div>
                   </div>
-                  <div className="text-[10px] font-mono text-neutral-500 shrink-0">
-                    {project.repositoryStatus || 'NOT_CONFIGURED'}
-                  </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              ))
+            )}
           </div>
         </section>
 
