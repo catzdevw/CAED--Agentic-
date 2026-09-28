@@ -185,11 +185,13 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search projects, repos, stack…"
+              aria-label="Search projects"
               className="bg-neutral-900 border border-neutral-800 text-neutral-200 pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-neutral-600 w-56"
             />
           </div>
 
           <select
+            aria-label="Filter projects by status"
             value={statusFilter}
             onChange={(event) =>
               setStatusFilter(event.target.value as 'All' | ProjectStatus)
@@ -225,6 +227,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
 
       <div className="border border-neutral-800 bg-neutral-950 overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
+          <caption className="sr-only">Persistent project registry</caption>
           <thead>
             <tr className="border-b border-neutral-800 bg-neutral-900/60 font-mono text-[10px] text-neutral-500 uppercase tracking-wider">
               <th className="py-2.5 px-4 font-medium">Project</th>
@@ -239,8 +242,15 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
           <tbody className="divide-y divide-neutral-800/60">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-10 text-center text-neutral-500 font-mono">
-                  No projects match the current filter.
+                <td colSpan={7} className="py-10 text-center">
+                  <p className="text-xs text-neutral-300">
+                    {projects.length === 0 ? 'No projects yet.' : 'No projects match the current filters.'}
+                  </p>
+                  <p className="text-[11px] text-neutral-500 mt-1">
+                    {projects.length === 0
+                      ? 'Create a repository-backed project to begin tracking engineering work.'
+                      : 'Adjust the search or status filter.'}
+                  </p>
                 </td>
               </tr>
             ) : (
