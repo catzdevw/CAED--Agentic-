@@ -321,7 +321,27 @@ export function createApp() {
     '/api/github/sync-projects',
     requireOperator,
     asyncRoute(async (_request, response) => {
-      response.json(await syncProjectsFromGitHub());
+      const result = await syncProjectsFromGitHub();
+      const failed = result.results.filter((item) => item.status === 'FAILED').length;
+      recordActivity({
+        type: 'GITHUB_SYNC',
+        project: 'Project Registry',
+        subject: 'github-project-sync',
+        description:
+          'GitHub synchronization completed for ' +
+          result.results.length +
+          ' project(s); ' +
+          failed +
+          ' failed.',
+        evidence: result.checkedAt,
+        actor: 'Dashboard Operator',
+        metadata: {
+          synchronized: result.results.filter((item) => item.status === 'SYNCED').length,
+          skipped: result.results.filter((item) => item.status === 'SKIPPED').length,
+          failed,
+        },
+      });
+      response.json(result);
     })
   );
 
