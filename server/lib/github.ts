@@ -1,5 +1,49 @@
 import { config } from '../config';
 
+interface GitHubRepositoryResponse {
+  private?: boolean;
+  default_branch: string;
+  updated_at: string;
+}
+
+interface GitHubCommitResponse {
+  sha: string;
+  commit?: {
+    message?: string;
+    committer?: { date?: string };
+    author?: { date?: string };
+    tree?: { sha?: string };
+  };
+}
+
+interface GitHubPullRequestResponse {
+  number: number;
+  title: string;
+  html_url: string;
+  head?: { ref?: string };
+  base?: { ref?: string };
+  draft?: boolean;
+}
+
+interface GitHubWorkflowRunResponse {
+  id: number;
+  name?: string;
+  display_title?: string;
+  status: string;
+  conclusion?: string | null;
+  html_url: string;
+  created_at: string;
+}
+
+interface GitHubWorkflowRunsResponse {
+  workflow_runs?: GitHubWorkflowRunResponse[];
+}
+
+interface GitHubCompareResponse {
+  ahead_by: number | null;
+  behind_by: number | null;
+}
+
 export interface RepositorySnapshot {
   repository: string;
   private: boolean;
@@ -75,34 +119,34 @@ export async function getRepositorySnapshot(repository: string, requestedBranch?
   const parsed = parseGitHubRepository(repository);
   if (!parsed) throw new Error('Invalid GitHub repository: ' + repository);
 
-  const repo = await githubJson<any>('/repos/' + parsed.owner + '/' + parsed.repo);
+  const repo = await githubJson<GitHubRepositoryResponse>('/repos/' + parsed.owner + '/' + parsed.repo);
   let branch = requestedBranch || repo.default_branch;
 
-  let commit: any;
+  let commit: GitHubCommitResponse;
   try {
-    commit = await githubJson<any>(
+    commit = await githubJson<GitHubCommitResponse>(
       '/repos/' + parsed.owner + '/' + parsed.repo + '/commits/' + encodeURIComponent(branch)
     );
   } catch (error) {
     if (branch === repo.default_branch) throw error;
     branch = repo.default_branch;
-    commit = await githubJson<any>(
+    commit = await githubJson<GitHubCommitResponse>(
       '/repos/' + parsed.owner + '/' + parsed.repo + '/commits/' + encodeURIComponent(branch)
     );
   }
 
   const [pulls, workflows, compare] = await Promise.all([
-    githubJson<any[]>(
+    githubJson<GitHubPullRequestResponse[]>(
       '/repos/' + parsed.owner + '/' + parsed.repo + '/pulls?state=open&per_page=30'
     ),
-    githubJson<any>(
+    githubJson<GitHubWorkflowRunsResponse>(
       '/repos/' + parsed.owner + '/' + parsed.repo + '/actions/runs?branch=' +
         encodeURIComponent(branch) +
         '&per_page=5'
     ).catch(() => ({ workflow_runs: [] })),
     branch === repo.default_branch
       ? Promise.resolve({ ahead_by: 0, behind_by: 0 })
-      : githubJson<any>(
+      : githubJson<GitHubCompareResponse>(
           '/repos/' +
             parsed.owner +
             '/' +
