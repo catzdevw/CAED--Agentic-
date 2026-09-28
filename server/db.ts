@@ -78,3 +78,4 @@ seed(
 );
 seed('settings', USER_ENGINEERING_DEFAULTS);
 seed('integration-probes', {});
+seed('ai-experiment-runs', []);
