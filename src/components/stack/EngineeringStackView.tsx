@@ -56,6 +56,7 @@ export const EngineeringStackView: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search technologies, tools..."
+            aria-label="Search engineering stack"
             className="bg-neutral-900 border border-neutral-800 text-neutral-200 pl-8 pr-3 py-1.5 text-xs rounded-none focus:outline-none focus:border-neutral-600 font-sans w-56"
           />
         </div>
