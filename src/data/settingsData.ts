@@ -1,4 +1,4 @@
-import { IntegrationStatus } from '../types';
+import { EngineeringSettings, IntegrationStatus } from '../types';
 
 export const INTEGRATIONS_LIST: IntegrationStatus[] = [
   {
@@ -68,7 +68,7 @@ export const INTEGRATIONS_LIST: IntegrationStatus[] = [
   },
 ];
 
-export const USER_ENGINEERING_DEFAULTS = {
+export const USER_ENGINEERING_DEFAULTS: EngineeringSettings = {
   practitionerName: 'Jhayr',
   role: 'Software Engineer / Agentic Engineering Practitioner',
   governingHarness: 'KIKIAM Harness Engine — live canonical repository',
@@ -80,5 +80,5 @@ export const USER_ENGINEERING_DEFAULTS = {
   requireEvidenceArtifacts: true,
   themeMode: 'technical-dark',
   tabularFiguresOnly: true,
-  commandPaletteShortcut: 'Cmd + K',
+  commandPaletteShortcut: 'Ctrl/Command + K',
 };
