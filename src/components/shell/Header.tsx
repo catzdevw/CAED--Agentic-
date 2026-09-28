@@ -82,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Right zone: Active Project Switcher + Command Palette trigger */}
       <div className="flex items-center gap-2.5 shrink-0">
         {/* Project Context Selector */}
-        <div className="hidden sm:flex items-center gap-1.5 text-xs">
+        <div className="hidden sm:flex items-center gap-1.5 text-xs min-w-0">
           <span className="text-neutral-500 font-mono text-[11px]">PROJECT:</span>
           <select
             value={activeProject ? activeProject.id : ''}
@@ -106,12 +106,12 @@ export const Header: React.FC<HeaderProps> = ({
           type="button"
           onClick={onOpenCommandPalette}
           className="flex items-center gap-2 bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 hover:border-neutral-700 text-neutral-400 hover:text-neutral-200 px-2.5 py-1 rounded text-xs transition-colors"
-          title="Open Command Palette (Cmd + K)"
+          title="Open Command Palette (Ctrl/Command + K)"
         >
           <Search className="w-3.5 h-3.5" />
           <span className="hidden md:inline text-neutral-400">Search commands...</span>
           <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-neutral-400 bg-neutral-800 rounded border border-neutral-700">
-            ⌘K
+            Ctrl/⌘ K
           </kbd>
         </button>
 
