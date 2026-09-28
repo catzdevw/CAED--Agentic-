@@ -290,7 +290,7 @@ export default function App() {
                 </h1>
                 <p className="text-xs text-neutral-400 mt-2 max-w-2xl leading-relaxed">
                   {runtimeStateError
-                    ? 'The dashboard will not substitute bundled sample projects when the API cannot provide project state. ' +
+                    ? 'The dashboard will not substitute prototype data when the API cannot provide project state. ' +
                       runtimeStateError
                     : 'Create your first project in the Project Registry. The dashboard intentionally starts empty instead of treating prototype seed data as live state.'}
                 </p>
