@@ -1,6 +1,28 @@
 import { config } from '../config';
 import { githubJson, parseGitHubRepository } from './github';
 
+interface HarnessCommitResponse {
+  sha: string;
+  commit?: {
+    message?: string;
+    tree?: { sha?: string };
+  };
+}
+
+interface HarnessTreeItem {
+  path: string;
+  type: string;
+  sha: string;
+}
+
+interface HarnessTreeResponse {
+  tree?: HarnessTreeItem[];
+}
+
+interface HarnessBlobResponse {
+  content?: string;
+}
+
 export interface HarnessHealthResult {
   repository: string;
   branch: string;
@@ -28,15 +50,15 @@ async function loadHarness() {
   if (!parsed) throw new Error('HARNESS_REPOSITORY is invalid.');
 
   const base = '/repos/' + parsed.owner + '/' + parsed.repo;
-  const commit = await githubJson<any>(
+  const commit = await githubJson<HarnessCommitResponse>(
     base + '/commits/' + encodeURIComponent(config.harnessBranch)
   );
   const treeSha = commit.commit?.tree?.sha;
   if (!treeSha) throw new Error('Unable to resolve canonical Harness tree.');
 
-  const tree = await githubJson<any>(base + '/git/trees/' + treeSha + '?recursive=1');
-  const blobs = (tree.tree || []).filter((item: any) => item.type === 'blob');
-  const markdown = blobs.filter((item: any) => /\.md$/i.test(item.path));
+  const tree = await githubJson<HarnessTreeResponse>(base + '/git/trees/' + treeSha + '?recursive=1');
+  const blobs = (tree.tree || []).filter((item) => item.type === 'blob');
+  const markdown = blobs.filter((item) => /\.md$/i.test(item.path));
 
   const documents: Array<{ path: string; content: string }> = [];
   const chunkSize = 8;
@@ -44,8 +66,8 @@ async function loadHarness() {
   for (let index = 0; index < markdown.length; index += chunkSize) {
     const chunk = markdown.slice(index, index + chunkSize);
     const loaded = await Promise.all(
-      chunk.map(async (item: any) => {
-        const blob = await githubJson<any>(base + '/git/blobs/' + item.sha);
+      chunk.map(async (item) => {
+        const blob = await githubJson<HarnessBlobResponse>(base + '/git/blobs/' + item.sha);
         const content = Buffer.from(
           String(blob.content || '').replace(/\n/g, ''),
           'base64'
