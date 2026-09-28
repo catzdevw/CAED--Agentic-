@@ -4,19 +4,32 @@ import { StackTechnology } from '../../types';
 import { StatusBadge } from '../common/StatusBadge';
 import { Layers, Search, Wrench, CheckCircle2, ArrowRight } from 'lucide-react';
 
+type StackLifecycle = 'Current' | 'Learning' | 'Experimental' | 'Retired';
+
+function lifecycleOf(technology: StackTechnology): StackLifecycle {
+  if (technology.status === 'Archived') return 'Retired';
+  if (technology.status === 'Experimental' || technology.currentSkillLevel === 'Evaluating') {
+    return 'Experimental';
+  }
+  if (technology.currentSkillLevel === 'Active Study') return 'Learning';
+  return 'Current';
+}
+
 export const EngineeringStackView: React.FC = () => {
   const [selectedTech, setSelectedTech] = useState<StackTechnology>(ENGINEERING_STACK[0]);
   const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [activeLifecycle, setActiveLifecycle] = useState<'All' | StackLifecycle>('All');
   const [search, setSearch] = useState<string>('');
 
   const filtered = ENGINEERING_STACK.filter((t) => {
     const matchesCat = activeCategory === 'All' || t.category === activeCategory;
+    const matchesLifecycle = activeLifecycle === 'All' || lifecycleOf(t) === activeLifecycle;
     const matchesSearch =
       t.name.toLowerCase().includes(search.toLowerCase()) ||
       t.purpose.toLowerCase().includes(search.toLowerCase()) ||
       t.category.toLowerCase().includes(search.toLowerCase()) ||
       t.coreConcepts.some((c) => c.toLowerCase().includes(search.toLowerCase()));
-    return matchesCat && matchesSearch;
+    return matchesCat && matchesLifecycle && matchesSearch;
   });
 
   return (
@@ -24,11 +37,14 @@ export const EngineeringStackView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-neutral-800 gap-3">
         <div>
+          <div className="text-[10px] font-mono uppercase tracking-wider text-amber-400 mb-1">
+            CURATED_REFERENCE
+          </div>
           <h1 className="text-lg font-semibold tracking-tight text-neutral-100 font-sans">
             Engineering Stack Registry
           </h1>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Structured inventory of Jhayr's engineering stack across 16 technical domains.
+            Maintained engineering environment inventory separated into Current, Learning, Experimental, and Retired states.
           </p>
         </div>
 
@@ -42,6 +58,30 @@ export const EngineeringStackView: React.FC = () => {
             placeholder="Search technologies, tools..."
             className="bg-neutral-900 border border-neutral-800 text-neutral-200 pl-8 pr-3 py-1.5 text-xs rounded-none focus:outline-none focus:border-neutral-600 font-sans w-56"
           />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+          Lifecycle
+        </span>
+        <div className="flex items-center gap-1 text-[11px] font-mono">
+          {(['All', 'Current', 'Learning', 'Experimental', 'Retired'] as const).map((state) => (
+            <button
+              key={state}
+              type="button"
+              onClick={() => setActiveLifecycle(state)}
+              className={`px-2.5 py-1 whitespace-nowrap transition-colors ${
+                activeLifecycle === state
+                  ? 'bg-neutral-800 text-white font-medium'
+                  : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
+              }`}
+            >
+              {state}
+              {state !== 'All' &&
+                ' (' + ENGINEERING_STACK.filter((item) => lifecycleOf(item) === state).length + ')'}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -97,7 +137,9 @@ export const EngineeringStackView: React.FC = () => {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-neutral-100">{tech.name}</span>
-                    <StatusBadge status={tech.status} size="sm" />
+                    <span className="font-mono text-[10px] text-neutral-400">
+                      {lifecycleOf(tech)}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2 text-[10px] font-mono text-neutral-400 mt-1">
                     <span>{tech.category}</span>
@@ -123,7 +165,9 @@ export const EngineeringStackView: React.FC = () => {
                   <h3 className="text-base font-bold text-neutral-100 font-sans">
                     {selectedTech.name}
                   </h3>
-                  <StatusBadge status={selectedTech.status} />
+                  <span className="font-mono text-[10px] text-neutral-400">
+                    {lifecycleOf(selectedTech)}
+                  </span>
                 </div>
                 <div className="text-[11px] font-mono text-neutral-400 mt-0.5">
                   Category: {selectedTech.category} · Skill Level: {selectedTech.currentSkillLevel}
