@@ -18,6 +18,8 @@ export interface RepositorySnapshot {
     base: string;
     draft: boolean;
   }>;
+  aheadBy: number | null;
+  behindBy: number | null;
   latestWorkflow: null | {
     id: number;
     name: string;
@@ -89,7 +91,7 @@ export async function getRepositorySnapshot(repository: string, requestedBranch?
     );
   }
 
-  const [pulls, workflows] = await Promise.all([
+  const [pulls, workflows, compare] = await Promise.all([
     githubJson<any[]>(
       '/repos/' + parsed.owner + '/' + parsed.repo + '/pulls?state=open&per_page=30'
     ),
@@ -98,6 +100,18 @@ export async function getRepositorySnapshot(repository: string, requestedBranch?
         encodeURIComponent(branch) +
         '&per_page=5'
     ).catch(() => ({ workflow_runs: [] })),
+    branch === repo.default_branch
+      ? Promise.resolve({ ahead_by: 0, behind_by: 0 })
+      : githubJson<any>(
+          '/repos/' +
+            parsed.owner +
+            '/' +
+            parsed.repo +
+            '/compare/' +
+            encodeURIComponent(repo.default_branch) +
+            '...' +
+            encodeURIComponent(branch)
+        ).catch(() => ({ ahead_by: null, behind_by: null })),
   ]);
 
   const latestWorkflow = workflows.workflow_runs?.[0];
@@ -112,6 +126,8 @@ export async function getRepositorySnapshot(repository: string, requestedBranch?
       message: commit.commit?.message || '',
       date: commit.commit?.committer?.date || commit.commit?.author?.date || null,
     },
+    aheadBy: typeof compare.ahead_by === 'number' ? compare.ahead_by : null,
+    behindBy: typeof compare.behind_by === 'number' ? compare.behind_by : null,
     openPullRequests: pulls.map((pull) => ({
       number: pull.number,
       title: pull.title,
