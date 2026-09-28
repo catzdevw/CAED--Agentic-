@@ -7,7 +7,7 @@ export const WorkflowsView: React.FC = () => {
   const [selectedWorkflow, setSelectedWorkflow] = useState<WorkflowItem>(WORKFLOWS_LIBRARY[0]);
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <div className="space-y-6 max-w-[1600px] mx-auto w-full pb-12">
       {/* Header */}
       <div className="border-b border-neutral-800 pb-3">
         <div className="text-[10px] font-mono uppercase tracking-wider text-amber-400 mb-1">
