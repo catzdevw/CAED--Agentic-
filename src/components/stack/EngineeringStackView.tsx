@@ -126,10 +126,12 @@ export const EngineeringStackView: React.FC = () => {
             {filtered.map((tech) => {
               const isSelected = selectedTech.id === tech.id;
               return (
-                <div
+                <button
                   key={tech.id}
+                  type="button"
                   onClick={() => setSelectedTech(tech)}
-                  className={`p-3 border cursor-pointer transition-colors text-xs ${
+                  aria-pressed={isSelected}
+                  className={`w-full text-left p-3 border transition-colors text-xs ${
                     isSelected
                       ? 'border-neutral-600 bg-neutral-900 text-white'
                       : 'border-neutral-800 bg-neutral-950 text-neutral-300 hover:bg-neutral-900/40'
@@ -149,7 +151,7 @@ export const EngineeringStackView: React.FC = () => {
                   <p className="text-[11px] text-neutral-400 line-clamp-1 mt-1 font-sans">
                     {tech.purpose}
                   </p>
-                </div>
+                </button>
               );
             })}
           </div>
