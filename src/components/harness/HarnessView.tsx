@@ -36,7 +36,7 @@ export const HarnessView: React.FC<HarnessViewProps> = ({
   ];
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <div className="space-y-6 max-w-[1600px] mx-auto w-full pb-12">
       {/* Subsystem Navigation Bar */}
       <div className="border-b border-neutral-800 pb-2">
         <div className="flex items-center gap-1 overflow-x-auto text-xs font-mono py-1">
