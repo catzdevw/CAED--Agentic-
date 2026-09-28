@@ -222,6 +222,15 @@ export default function App() {
                 setActiveSection('lab');
                 if (sub) setActiveLabSub(sub as LabSubSection);
               }}
+              onProjectsSynchronized={(syncedProjects) => {
+                setProjects(syncedProjects);
+                setActiveProject((current) =>
+                  syncedProjects.find((project) => project.id === current.id) ||
+                  syncedProjects[0] ||
+                  current
+                );
+                setActivityTimeline((current) => current);
+              }}
               onShowToast={showToast}
             />
           )}
