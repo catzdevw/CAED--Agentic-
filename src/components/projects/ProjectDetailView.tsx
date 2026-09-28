@@ -42,11 +42,6 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
 
   const [selectedSlice, setSelectedSlice] = useState<Slice | null>(defaultSlice || null);
 
-  const handleSimulateVerification = (gateType: 'build' | 'tests' | 'runtime' | 'review') => {
-    if (!selectedSlice) return;
-    onShowToast(`Simulating ${gateType.toUpperCase()} verification for ${selectedSlice.id.toUpperCase()}...`);
-  };
-
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Back button & Breadcrumb */}
@@ -291,13 +286,9 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] text-neutral-400">{g.label}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleSimulateVerification(g.type)}
-                            className="text-[9px] text-neutral-400 hover:text-white underline"
-                          >
-                            Verify
-                          </button>
+                          <span className="text-[9px] text-neutral-500">
+                            RECORDED
+                          </span>
                         </div>
                         <div className="mt-2 flex items-center gap-1">
                           <StatusBadge status={g.status} size="sm" />
@@ -316,15 +307,9 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                     <span className="font-medium text-neutral-200">{selectedSlice.nextAction}</span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onShowToast(`Next action executed for ${selectedSlice.id.toUpperCase()}`);
-                    }}
-                    className="px-3 py-1.5 text-xs font-mono text-neutral-900 bg-neutral-100 hover:bg-white font-medium transition-colors shrink-0"
-                  >
-                    Execute Step
-                  </button>
+                  <span className="text-[10px] font-mono text-neutral-500 shrink-0">
+                    Informational only
+                  </span>
                 </div>
               </div>
             ) : (
@@ -350,19 +335,25 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               <div className="p-4 border border-neutral-800 bg-neutral-900/30 space-y-2">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-400">
-                  Data Governance & Schemas
+                  Repository Coordinates
                 </span>
-                <p className="text-neutral-400 text-xs leading-relaxed">
-                  PostgreSQL relations use explicit foreign key constraints, UUID primary keys, and index-backed status fields. Schemas are strictly forward-migrated through versioned migration files.
+                <p className="text-neutral-300 text-xs font-mono break-all">
+                  {project.repository || 'No repository assigned'}
+                </p>
+                <p className="text-neutral-500 text-[11px] font-mono">
+                  Branch: {project.branch || 'Not recorded'}
                 </p>
               </div>
 
               <div className="p-4 border border-neutral-800 bg-neutral-900/30 space-y-2">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-400">
-                  Authentication & RBAC
+                  Recorded Technology Stack
                 </span>
-                <p className="text-neutral-400 text-xs leading-relaxed">
-                  Role-based permissions guard every API controller and client route. Session tokens operate with HttpOnly, SameSite cookies. Cross-department clearance actions require verifiable sign-off signatures.
+                <p className="text-neutral-300 text-xs leading-relaxed">
+                  {project.stack.length > 0 ? project.stack.join(' · ') : 'No stack metadata recorded.'}
+                </p>
+                <p className="text-neutral-500 text-[11px]">
+                  This panel only displays project registry data; it does not infer architecture or security controls.
                 </p>
               </div>
             </div>
