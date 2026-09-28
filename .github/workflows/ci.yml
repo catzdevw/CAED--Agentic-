@@ -48,13 +48,27 @@ jobs:
           SERVER_PID=$!
           trap 'kill $SERVER_PID || true' EXIT
 
+          READY=0
           for attempt in {1..30}; do
             if curl --fail --silent http://127.0.0.1:3000/api/health > /tmp/health.json; then
+              READY=1
               break
+            fi
+            if ! kill -0 $SERVER_PID 2>/dev/null; then
+              echo "Production server exited before becoming healthy."
+              cat /tmp/kikiam-dashboard.log
+              exit 1
             fi
             sleep 1
           done
 
+          if [ "$READY" -ne 1 ]; then
+            echo "Production server did not become healthy within 30 seconds."
+            cat /tmp/kikiam-dashboard.log
+            exit 1
+          fi
+
           cat /tmp/health.json
           curl --fail --silent http://127.0.0.1:3000/ > /tmp/index.html
           grep -q '<div id="root"></div>' /tmp/index.html
+          cat /tmp/kikiam-dashboard.log
