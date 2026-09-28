@@ -15,7 +15,7 @@ This document defines what each bundled dataset is allowed to represent. Static 
 | File | Classification | Runtime rule |
 | --- | --- | --- |
 | `agentsData.ts` | **MIXED: CURATED_REFERENCE + SEED_ONLY** | `AGENTS_LIBRARY` and `ROLE_MAPPINGS` are curated model/role references. `PROMPT_LIBRARY` is seed-only; runtime Prompt Library authority is `GET /api/prompts` backed by SQLite. |
-| `harnessData.ts` | **CURATED_REFERENCE** | Bundled doctrine/explorer content is a reference snapshot only. Canonical Harness identity, HEAD, artifact inventory, stale-reference audit, and export come from the live server-side Harness integration. `HARNESS_METADATA` must not be treated as current runtime truth. |
+| `harnessData.ts` | **CURATED_REFERENCE** | Bundled doctrine/explorer content is a reference snapshot only. Canonical Harness identity, HEAD, artifact inventory, stale-reference audit, and export come from the live server-side Harness integration. The obsolete hard-coded Harness identity object was removed. |
 | `knowledgeData.ts` | **CURATED_REFERENCE** | Kikademy paths and engineering resources are intentionally maintained reference knowledge. They do not claim automatic live updates. |
 | `labData.ts` | **CURATED_REFERENCE** | Historical experiments and benchmark records are curated evidence records. Live AI experiment runs are persisted separately through `/api/lab/runs`. |
 | `settingsData.ts` | **MIXED: SEED_ONLY + FALLBACK_REFERENCE** | Engineering defaults seed SQLite. Integration entries are non-secret fallback descriptions only; runtime status comes from `/api/status` and integration probes. |
