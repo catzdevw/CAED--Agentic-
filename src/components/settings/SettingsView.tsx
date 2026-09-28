@@ -95,7 +95,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onShowToast }) => {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
+    <div className="space-y-6 max-w-[1400px] mx-auto w-full pb-12">
       <div className="border-b border-neutral-800 pb-3">
         <h1 className="text-lg font-semibold tracking-tight text-neutral-100">
           Settings & Integrations
