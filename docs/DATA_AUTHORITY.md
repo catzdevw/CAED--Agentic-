@@ -18,13 +18,18 @@ This document defines what each bundled dataset is allowed to represent. Static 
 | `harnessData.ts` | **CURATED_REFERENCE** | Bundled doctrine/explorer content is a reference snapshot only. Canonical Harness identity, HEAD, artifact inventory, stale-reference audit, and export come from the live server-side Harness integration. `HARNESS_METADATA` must not be treated as current runtime truth. |
 | `knowledgeData.ts` | **CURATED_REFERENCE** | Kikademy paths and engineering resources are intentionally maintained reference knowledge. They do not claim automatic live updates. |
 | `labData.ts` | **CURATED_REFERENCE** | Historical experiments and benchmark records are curated evidence records. Live AI experiment runs are persisted separately through `/api/lab/runs`. |
-| `memoryData.ts` | **SEED_ONLY** | Seeds initial Engineering Memory and Activity documents. Runtime authority is SQLite through `/api/memory` and `/api/activity`. |
-| `projectsData.ts` | **SEED_ONLY** | Seeds the project registry. Runtime authority is SQLite through `/api/projects`; live GitHub metadata is synchronized server-side. |
 | `settingsData.ts` | **MIXED: SEED_ONLY + FALLBACK_REFERENCE** | Engineering defaults seed SQLite. Integration entries are non-secret fallback descriptions only; runtime status comes from `/api/status` and integration probes. |
 | `stackData.ts` | **CURATED_REFERENCE** | Maintained engineering environment inventory. The UI explicitly classifies entries as Current, Learning, Experimental, or Retired. |
 | `workflowsData.ts` | **CURATED_REFERENCE** | Structured operating procedures. They are not execution progress and do not imply that a workflow is currently running. |
 
 No `src/data/` file is currently classified as a legitimate **LIVE** source.
+
+## Removed obsolete prototype datasets
+
+- `src/data/projectsData.ts` — **OBSOLETE**, removed. Fresh installations now initialize the persisted Project Registry as an empty array instead of copying prototype projects.
+- `src/data/memoryData.ts` — **OBSOLETE**, removed. Fresh installations now initialize Engineering Memory and Activity as empty arrays instead of copying demonstration records.
+
+Existing SQLite documents are not overwritten by this change.
 
 ## Current runtime authorities
 
@@ -47,6 +52,6 @@ No `src/data/` file is currently classified as a legitimate **LIVE** source.
 1. A failed live fetch must not be replaced with sample values that appear current.
 2. Last-known-good external data may be retained only when explicitly marked **STALE**.
 3. Curated reference content must be visibly labeled when a user could confuse it with runtime state.
-4. Seed data becomes non-authoritative immediately after it is copied into persistent storage.
+4. Seed data is limited to deliberate defaults such as curated prompts and engineering preferences; user-owned domains start empty on fresh installations.
 5. Browser code must not receive privileged integration credentials.
 6. New static datasets require an authority classification in this document before they are treated as product state.
