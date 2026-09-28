@@ -245,6 +245,30 @@ export default function App() {
                     setSelectedProjectForDetail(p);
                     setActiveProject(p);
                   }}
+                  onProjectCreated={(project) => {
+                    setProjects((current) => [project, ...current]);
+                    setActiveProject(project);
+                  }}
+                  onProjectUpdated={(project) => {
+                    setProjects((current) =>
+                      current.map((item) => (item.id === project.id ? project : item))
+                    );
+                    setActiveProject((current) =>
+                      current.id === project.id ? project : current
+                    );
+                    setSelectedProjectForDetail((current) =>
+                      current?.id === project.id ? project : current
+                    );
+                  }}
+                  onProjectArchived={(project) => {
+                    setProjects((current) =>
+                      current.map((item) => (item.id === project.id ? project : item))
+                    );
+                    setActiveProject((current) =>
+                      current.id === project.id ? project : current
+                    );
+                  }}
+                  onShowToast={showToast}
                 />
               )}
             </>
