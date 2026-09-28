@@ -74,10 +74,12 @@ export const LabView: React.FC<LabViewProps> = ({
               {LAB_EXPERIMENTS.map((exp) => {
                 const isSelected = selectedExperiment.id === exp.id;
                 return (
-                  <div
+                  <button
                     key={exp.id}
+                    type="button"
                     onClick={() => setSelectedExperiment(exp)}
-                    className={`p-3.5 border cursor-pointer transition-colors text-xs ${
+                    aria-pressed={isSelected}
+                    className={`w-full text-left p-3.5 border transition-colors text-xs ${
                       isSelected
                         ? 'border-neutral-600 bg-neutral-900 text-white'
                         : 'border-neutral-800 bg-neutral-950 text-neutral-300 hover:bg-neutral-900/40'
@@ -98,7 +100,7 @@ export const LabView: React.FC<LabViewProps> = ({
                       <span>·</span>
                       <span>{exp.repository.split('/').pop()}</span>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
