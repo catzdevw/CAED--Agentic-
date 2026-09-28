@@ -85,10 +85,12 @@ export const KnowledgeView: React.FC<KnowledgeViewProps> = ({
                 const isSelected = selectedPath.id === path.id;
 
                 return (
-                  <div
+                  <button
                     key={path.id}
+                    type="button"
                     onClick={() => setSelectedPath(path)}
-                    className={`p-3.5 border cursor-pointer transition-colors text-xs ${
+                    aria-pressed={isSelected}
+                    className={`w-full text-left p-3.5 border transition-colors text-xs ${
                       isSelected
                         ? 'border-neutral-600 bg-neutral-900 text-white'
                         : 'border-neutral-800 bg-neutral-950 text-neutral-300 hover:bg-neutral-900/40'
@@ -117,7 +119,7 @@ export const KnowledgeView: React.FC<KnowledgeViewProps> = ({
                         {completedLessons}/{totalLessons} lessons completed
                       </span>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
