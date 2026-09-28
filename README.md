@@ -22,11 +22,14 @@ See `docs/ARCHITECTURE.md` for the full runtime and trust model.
 
 ## Core capabilities
 
-- Command Center with persisted projects, phases, slices, blockers, and verification state
-- GitHub synchronization for commit, branch, PR, and workflow metadata
+- Command Center driven by persisted projects plus live/stale-aware repository and Harness state
+- Project Registry create/update/safe archive without editing TypeScript seed files
+- GitHub synchronization for selected branch HEAD, commit message, ahead/behind state, open PRs, workflow result, and explicit failure/stale states
 - Canonical KIKIAM Harness HEAD verification, artifact inventory, stale-reference audit, and full Markdown export
-- Agentic Lab with real server-side Gemini execution
-- SQLite-backed settings, project state, activity, and integration probe history
+- Persistent Engineering Memory CRUD with durable audit events
+- Persistent Prompt Library with read-only curated seeds and user-created prompts
+- Agentic Lab with real server-side Gemini execution and persisted experiment history
+- SQLite-backed projects, memory, prompts, activity, AI runs, settings, integration probe history, and synchronization metadata
 - Runtime-derived integration status instead of fabricated CONNECTED labels
 - Server-side secret boundary for GitHub, Gemini, Notion, Vercel, and n8n credentials
 - Optional operator token protection for mutation and execution routes
@@ -111,9 +114,9 @@ Configure another location with:
 DATABASE_PATH=.data/dashboard.db
 ```
 
-The database uses WAL mode and persists projects, activity, engineering defaults, integration probe results, and synchronization metadata.
+The database uses WAL mode and persists projects, Engineering Memory, Prompt Library user content, activity/audit events, AI experiment runs, engineering defaults, integration probe results, and synchronization metadata.
 
-The TypeScript datasets are first-run seeds only. After initialization, persisted documents become the runtime source.
+Static TypeScript datasets are not one authority class. Some are first-run seeds and others are intentionally curated references. See `docs/DATA_AUTHORITY.md` for the required classification of every `src/data/*` module and the runtime source for each domain.
 
 ## Canonical Harness configuration
 
@@ -136,7 +139,7 @@ SYNC_INTERVAL_MS=300000
 
 You can also trigger synchronization manually from **Settings & Integrations**.
 
-A project repository value must resolve to a GitHub `owner/repository` coordinate.
+A project repository value must resolve to a GitHub `owner/repository` coordinate. Successful synchronization is marked `LIVE`. Failed refreshes retain last-known-good repository data only when it is explicitly marked `STALE`; authentication, rate limit, unavailable, and other failures are classified separately.
 
 ## Server-side Gemini
 
@@ -147,7 +150,7 @@ GEMINI_API_KEY=...
 GEMINI_MODEL=gemini-3.8-flash
 ```
 
-Use **Lab → Experiments → Live AI Runner** to execute a real model call.
+Use **Lab → Experiments → Live AI Runner** to execute a real model call. Each run records model, duration, timestamp, status, prompt/instruction, and output or error in SQLite.
 
 ## Optional integrations
 
@@ -201,6 +204,18 @@ docker run --rm -p 3000:3000 -v kikiam-data:/app/data --env-file .env kikiam-das
 GET  /api/health
 GET  /api/status
 GET  /api/projects
+POST /api/projects
+PUT  /api/projects/:id
+DELETE /api/projects/:id
+GET  /api/memory
+POST /api/memory
+PUT  /api/memory/:id
+DELETE /api/memory/:id
+GET  /api/prompts
+POST /api/prompts
+PUT  /api/prompts/:id
+DELETE /api/prompts/:id
+GET  /api/lab/runs
 POST /api/github/sync-projects
 GET  /api/github/repository
 GET  /api/harness/health
