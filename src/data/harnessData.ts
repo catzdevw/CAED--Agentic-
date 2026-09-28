@@ -1,16 +1,5 @@
 import { HarnessFile } from '../types';
 
-export const HARNESS_METADATA = {
-  name: 'KIKIAM Harness Engine',
-  version: 'v2.4.0-governing',
-  repository: 'https://github.com/kyumw3b/Kikiam-Harness-Engine.git',
-  branch: 'main',
-  fingerprint: 'kh-7f41d9a-2026-gov',
-  validationStatus: 'VALIDATED_CANONICAL',
-  lastUpdated: '2026-09-24',
-  artifactCount: 18,
-};
-
 export const HARNESS_DOCTRINE_PILLARS = [
   {
     id: 'human-authority',
