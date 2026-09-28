@@ -32,10 +32,12 @@ export const WorkflowsView: React.FC = () => {
             {WORKFLOWS_LIBRARY.map((wf) => {
               const isSelected = selectedWorkflow.id === wf.id;
               return (
-                <div
+                <button
                   key={wf.id}
+                  type="button"
                   onClick={() => setSelectedWorkflow(wf)}
-                  className={`p-3.5 border cursor-pointer transition-colors ${
+                  aria-pressed={isSelected}
+                  className={`w-full text-left p-3.5 border transition-colors ${
                     isSelected
                       ? 'border-neutral-600 bg-neutral-900 text-white'
                       : 'border-neutral-800 bg-neutral-950 text-neutral-300 hover:bg-neutral-900/40'
@@ -55,7 +57,7 @@ export const WorkflowsView: React.FC = () => {
                   <p className="text-[11px] text-neutral-400 line-clamp-2 mt-1 leading-relaxed font-sans">
                     {wf.purpose}
                   </p>
-                </div>
+                </button>
               );
             })}
           </div>
