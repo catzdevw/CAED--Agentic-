@@ -233,7 +233,7 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center overflow-x-auto border border-neutral-800 bg-neutral-950 p-0.5 text-xs font-mono">
+        <div role="tablist" aria-label="Agent sections" className="flex items-center overflow-x-auto border border-neutral-800 bg-neutral-950 p-0.5 text-xs font-mono">
           {[
             { id: 'library', label: 'Agent Library' },
             { id: 'models', label: 'Model Reference' },
@@ -243,6 +243,8 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={activeSubSection === tab.id}
               onClick={() => onSelectSubSection(tab.id as AgentSubSection)}
               className={`px-3 py-1 whitespace-nowrap transition-colors ${
                 activeSubSection === tab.id
@@ -367,10 +369,12 @@ export const AgentsView: React.FC<AgentsViewProps> = ({
                   value={promptSearch}
                   onChange={(event) => setPromptSearch(event.target.value)}
                   placeholder="Search prompts, tags, agents…"
+                  aria-label="Search Prompt Library"
                   className="w-56 bg-neutral-900 border border-neutral-800 text-neutral-200 pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-neutral-600"
                 />
               </div>
               <select
+                aria-label="Filter prompts by category"
                 value={promptCategory}
                 onChange={(event) => setPromptCategory(event.target.value)}
                 className="bg-neutral-900 border border-neutral-800 text-neutral-300 px-2 py-1.5 text-xs font-mono"
