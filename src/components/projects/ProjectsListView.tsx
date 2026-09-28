@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Project, ProjectStatus } from '../../types';
 import { archiveProject, createProject, updateProject } from '../../lib/api';
 import { StatusBadge } from '../common/StatusBadge';
+import { ModalDialog } from '../common/ModalDialog';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 import {
   Archive,
   ArrowRight,
@@ -57,6 +59,10 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Project | null>(null);
   const [saving, setSaving] = useState(false);
+  const [archiving, setArchiving] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState<Project | null>(null);
+  const [formError, setFormError] = useState('');
+  const [actionError, setActionError] = useState('');
   const [draft, setDraft] = useState<ProjectDraft>(emptyDraft());
 
   const filtered = useMemo(
@@ -75,12 +81,14 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
   );
 
   const openCreate = () => {
+    setFormError('');
     setEditing(null);
     setDraft(emptyDraft());
     setModalOpen(true);
   };
 
   const openEdit = (project: Project) => {
+    setFormError('');
     setEditing(project);
     setDraft({
       name: project.name,
@@ -98,6 +106,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     setSaving(true);
+    setFormError('');
     try {
       const common = {
         name: draft.name.trim(),
@@ -130,26 +139,29 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
       setEditing(null);
       setDraft(emptyDraft());
     } catch (error) {
-      onShowToast(
-        'Project save failed: ' + (error instanceof Error ? error.message : String(error))
+      setFormError(
+        'Project save failed. ' + (error instanceof Error ? error.message : String(error))
       );
     } finally {
       setSaving(false);
     }
   };
 
-  const archive = async (project: Project) => {
-    if (!window.confirm('Archive "' + project.name + '"? The registry entry will be retained.')) {
-      return;
-    }
+  const archive = async () => {
+    if (!archiveTarget) return;
+    setArchiving(true);
+    setActionError('');
     try {
-      const archived = await archiveProject(project.id);
+      const archived = await archiveProject(archiveTarget.id);
       onProjectArchived(archived);
-      onShowToast('Project archived safely.');
+      onShowToast('Project archived.');
+      setArchiveTarget(null);
     } catch (error) {
-      onShowToast(
-        'Project archive failed: ' + (error instanceof Error ? error.message : String(error))
+      setActionError(
+        'Project archive failed. ' + (error instanceof Error ? error.message : String(error))
       );
+    } finally {
+      setArchiving(false);
     }
   };
 
@@ -204,6 +216,12 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div role="alert" className="border border-rose-900/60 bg-rose-950/20 p-3 text-xs text-rose-200">
+          {actionError}
+        </div>
+      )}
 
       <div className="border border-neutral-800 bg-neutral-950 overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
@@ -309,7 +327,7 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
                             type="button"
                             onClick={(event) => {
                               event.stopPropagation();
-                              void archive(project);
+                              setArchiveTarget(project);
                             }}
                             className="p-2 text-neutral-500 hover:text-amber-300"
                             aria-label={'Archive ' + project.name}
@@ -338,15 +356,22 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
         </table>
       </div>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-neutral-950 border border-neutral-700 p-6">
+      <ModalDialog
+        open={modalOpen}
+        onClose={() => {
+          if (!saving) setModalOpen(false);
+        }}
+        labelledBy="project-form-title"
+        describedBy="project-form-description"
+        className="max-w-2xl"
+      >
+        <div className="p-5 sm:p-6">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
               <div>
-                <h2 className="text-sm font-semibold text-neutral-100">
-                  {editing ? 'Edit Project Registry Entry' : 'Create Project'}
+                <h2 id="project-form-title" className="text-sm font-semibold text-neutral-100">
+                  {editing ? 'Edit Project' : 'Create Project'}
                 </h2>
-                <p className="text-[11px] text-neutral-500 mt-1">
+                <p id="project-form-description" className="text-[11px] text-neutral-500 mt-1">
                   Project metadata is persisted by the platform API.
                 </p>
               </div>
@@ -361,6 +386,11 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
             </div>
 
             <form onSubmit={save} className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs">
+              {formError && (
+                <div role="alert" className="sm:col-span-2 border border-rose-900/60 bg-rose-950/20 p-3 text-rose-200">
+                  {formError}
+                </div>
+              )}
               <label className="space-y-1 sm:col-span-2">
                 <span className="font-mono text-[10px] uppercase text-neutral-500">Name</span>
                 <input
@@ -498,8 +528,23 @@ export const ProjectsListView: React.FC<ProjectsListViewProps> = ({
               </div>
             </form>
           </div>
-        </div>
-      )}
+      </ModalDialog>
+
+      <ConfirmDialog
+        open={Boolean(archiveTarget)}
+        title="Archive project"
+        description={
+          archiveTarget
+            ? '"' + archiveTarget.name + '" will remain in the registry with ARCHIVED status. No project data is permanently deleted.'
+            : ''
+        }
+        confirmLabel="Archive Project"
+        busy={archiving}
+        onConfirm={() => void archive()}
+        onCancel={() => {
+          if (!archiving) setArchiveTarget(null);
+        }}
+      />
     </div>
   );
 };
