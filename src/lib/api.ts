@@ -1,4 +1,4 @@
-import type { ActivityEvent, IntegrationStatus, Project } from '../types';
+import type { ActivityEvent, IntegrationStatus, MemoryRecord, Project, PromptTemplate } from '../types';
 
 export interface PlatformStatus {
   runtime: {
@@ -77,6 +77,53 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 }
 
 export const loadProjects = () => apiFetch<Project[]>('/api/projects');
+export const createProject = (project: Partial<Project> & Pick<Project, 'name'>) =>
+  apiFetch<Project>('/api/projects', {
+    method: 'POST',
+    body: JSON.stringify(project),
+  });
+export const updateProject = (project: Project) =>
+  apiFetch<Project>('/api/projects/' + encodeURIComponent(project.id), {
+    method: 'PUT',
+    body: JSON.stringify(project),
+  });
+export const archiveProject = (id: string) =>
+  apiFetch<Project>('/api/projects/' + encodeURIComponent(id), {
+    method: 'DELETE',
+  });
+
+export const loadMemory = () => apiFetch<MemoryRecord[]>('/api/memory');
+export const createMemory = (
+  record: Omit<MemoryRecord, 'id' | 'createdAt' | 'updatedAt'>
+) =>
+  apiFetch<MemoryRecord>('/api/memory', {
+    method: 'POST',
+    body: JSON.stringify(record),
+  });
+export const updateMemory = (record: MemoryRecord) =>
+  apiFetch<MemoryRecord>('/api/memory/' + encodeURIComponent(record.id), {
+    method: 'PUT',
+    body: JSON.stringify(record),
+  });
+export const deleteMemory = (id: string) =>
+  apiFetch<void>('/api/memory/' + encodeURIComponent(id), { method: 'DELETE' });
+
+export const loadPrompts = () => apiFetch<PromptTemplate[]>('/api/prompts');
+export const createPrompt = (
+  prompt: Omit<PromptTemplate, 'id' | 'lastUpdated' | 'source' | 'createdAt' | 'updatedAt'>
+) =>
+  apiFetch<PromptTemplate>('/api/prompts', {
+    method: 'POST',
+    body: JSON.stringify(prompt),
+  });
+export const updatePrompt = (prompt: PromptTemplate) =>
+  apiFetch<PromptTemplate>('/api/prompts/' + encodeURIComponent(prompt.id), {
+    method: 'PUT',
+    body: JSON.stringify(prompt),
+  });
+export const deletePrompt = (id: string) =>
+  apiFetch<void>('/api/prompts/' + encodeURIComponent(id), { method: 'DELETE' });
+
 export const loadActivity = () => apiFetch<ActivityEvent[]>('/api/activity');
 export const loadSettings = () => apiFetch<Record<string, any>>('/api/settings');
 export const loadPlatformStatus = () => apiFetch<PlatformStatus>('/api/status');
